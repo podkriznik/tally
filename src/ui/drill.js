@@ -100,7 +100,7 @@ function drillAct(a) {
   const idx = !!S.drmode, r = best(s.c, s.up, s.tc, S, s.o, idx), ok = a === r.a;
   // index mode keys every answer as an index spot (|i), so the spot's weighting doesn't depend on the count
   score(keyFor(s.c, s.up, s.o, !!S.drmode || !!r.e), ok,
-    { right: r.a, wrong: a, title: ok ? 'Correct' : `You chose ${ACT[a]}`, html: explain(r, s.c, s.up, s.tc, s.o, idx) });
+    { right: r.a, wrong: a, title: ok ? 'Correct' : `You chose ${ACT[a]}`, ...explain(r, s.c, s.up, s.tc, s.o, idx) });
 }
 
 /** Insurance question (index mode). right / wrong are '1' (take) or '0' (decline), like the buttons. */

@@ -351,6 +351,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 :is(#toast,.result) .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 :is(#toast,.result) .tt{font-weight:650;font-size:15px;line-height:1.3;color:var(--tc);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 :is(#toast,.result) .tb{font-size:14px;line-height:1.4;color:var(--ink)}
+/* a mistake's index explanation, folded behind "Why?" (moreHTML in common.js) */
+.tb details.more summary{display:inline-flex;align-items:center;gap:4px;margin-top:2px;padding:4px 0;cursor:pointer;list-style:none;
+  color:var(--tabOn);font-size:13.5px;font-weight:600}
+.tb details.more summary::-webkit-details-marker{display:none}
+.tb details.more summary::after{content:"";width:6px;height:6px;margin:-3px 0 0 2px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .2s}
+.tb details.more[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.tb details.more p{margin:2px 0 0}
 #toast .tag.hint{background:var(--surface2);color:var(--muted);font-size:11px;font-weight:600;padding:1px 7px}
 #toast button{flex:none;align-self:flex-start;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;line-height:1;padding:5px 7px;border-radius:8px;cursor:pointer}
 #toast button:hover{color:var(--ink);background:var(--surface2)}

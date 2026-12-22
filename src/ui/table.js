@@ -115,7 +115,7 @@ function heroAct(a) {
   T.hint = T.hinted = false;
   if (!hinted) { T.st.dec++; if (ok) T.st.ok++; logDay({ dec: 1, ok: ok ? 1 : 0 }); }
   record(keyFor(v, up, o, !!r.e), ok && !hinted);
-  feedback({ ok, title: ok ? 'Correct' : `You chose ${ACT[a]}`, html: explain(r, v, up, tc, o), hinted });
+  feedback({ ok, title: ok ? 'Correct' : `You chose ${ACT[a]}`, ...explain(r, v, up, tc, o), hinted });
   if (ok) play(a);
   else { T.miss = { right: r.a, wrong: a }; app.render(); }
 }

@@ -66,17 +66,22 @@ export function idxSpotWhy(m) {
 export const actPill = a => `<b class="pill k${a[0]}">${ACT[a]}</b>`;
 
 /** Feedback text for a decision: r is the result of best(). idx: mention the spot's index rules
- *  (at the table: the index plays setting; in the drill: its Index plays mode). */
+ *  (at the table: the index plays setting; in the drill: its Index plays mode).
+ *  Returns { html, more }: html is the one line with the right play; more (or '') is the index explanation,
+ *  which a mistake card shows behind "Why?" (moreHTML) and a correct answer leaves out. */
 export function explain(r, c, up, tc, o, idx = S.dev) {
-  let s = `${describe(c)} vs ${upName(up)}: ${actPill(r.a)}`;
+  let html = `${describe(c)} vs ${upName(up)}: ${actPill(r.a)}`, more = '';
   const m = r.e || idx ? devMatches(c, up, S, o) : [];
   if (r.e && r.a !== r.b) {
-    s += `. At TC ${fmt(tc)} the index play applies: ${idxRule(m)}. ${idxWhy(r.e, r.a)} Basic strategy says ${actPill(r.b)}.`;
+    html += ` · index play at TC ${fmt(tc)}`;
+    more = `${idxRule(m)}. ${idxWhy(r.e, r.a)} Basic strategy says ${actPill(r.b)}.`;
   } else if (m.length) {
-    s += `. With the count: ${idxRule(m)}. At TC ${fmt(tc)} that's ${actPill(r.a)}, the same as basic strategy.`;
+    more = `With the count: ${idxRule(m)}. At TC ${fmt(tc)} that's ${actPill(r.a)}, the same as basic strategy.`;
   }
-  return s;
+  return { html, more };
 }
+/** A mistake's explanation, folded behind "Why?" (native <details>: tapping it isn't an action, so the card stays). */
+const moreHTML = fb => (!fb.ok && fb.more ? `<details class="more"><summary>Why?</summary><p>${fb.more}</p></details>` : '');
 
 const UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
@@ -143,7 +148,7 @@ export function toast(fb) {
   clearTimeout(toastT);
   el.className = 'toast ' + (fb.ok ? 'ok' : 'bad');
   el.innerHTML = badge(fb.ok) +
-    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}</div></div>` +
+    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div>` +
     `<button data-a="toastx" aria-label="Dismiss">✕</button>`;
   el.hidden = false;
   void el.offsetWidth; // restart the slide-in when one toast replaces another
@@ -170,8 +175,10 @@ export function placeFeedback() {
   if (!slot) { const fb = inline; hideToast(); toast(fb); return; }
   const fb = inline, first = fresh(fb);
   slot.innerHTML = `<div class="result ${fb.ok ? 'ok' : 'bad'}${first ? ' pop' : ''}" role="status" style="--el:${fb.t0 - Date.now()}ms">${badge(fb.ok)}` +
-    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}</div></div></div>`;
+    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div></div>`;
   if (first && !fb.ok) revealCard(slot.firstChild);
+  // opening "Why?" makes the card taller: scroll it into view if it now runs off the screen
+  slot.querySelector('details')?.addEventListener('toggle', e => { if (e.target.open) revealCard(slot.firstChild); });
 }
 /** Scroll a new mistake card into view, but only when a real part of it (40px+) is below the screen: a tiny
  *  scroll would just look like the page jumped. The card floats over the phone's tab bar (it's above the

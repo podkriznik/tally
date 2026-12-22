@@ -435,6 +435,7 @@ document.addEventListener('change', e => {
 // Tab-specific keys (count drill pacing, continue after a mistake) are handled first by the tabs.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('summary')) return; // opens "Why?", doesn't continue
   count.onKey(e); drill.onKey(e); table.onKey(e);
   if (e.defaultPrevented) return;
   const k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
