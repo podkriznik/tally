@@ -66,6 +66,6 @@ export function render() {
     `<div class="panel"><h2>Your data</h2><p class="muted">Stats and settings are stored only in this browser. Export them to keep a backup or to move them to another device; importing replaces what's here.</p>
       <div class="btns"><button class="b ghost" data-a="exportdata">Export</button><button class="b ghost" data-a="importdata" data-confirm="Tap again to pick a file">Import</button></div>
       <input type="file" id="importfile" accept="application/json,.json" data-import hidden>
-      <div class="btns mid"><button class="b ghost danger" data-a="resetall" data-confirm="Tap again to confirm">Reset table record</button></div>
+      <div class="btns mid"><button class="b ghost danger" data-a="resetall" data-hold>Hold to reset table record</button></div>
       <p class="muted small center">Zeroes the Table tab's hands, correct %, units, count checks and bet accuracy. Weak spots, best times and settings stay.</p></div>`;
 }

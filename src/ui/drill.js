@@ -207,7 +207,7 @@ export function render() {
     (weak.length
       ? `<div class="spots">${weak.map(([k, v]) => spotHTML(k, v)).join('')}</div><p class="muted">The drill shows these more often until you get them right.</p>`
       : `<p class="muted">${idx ? 'Index plays you miss show up here.' : 'Mistakes from the drill and the table show up here.'}</p>`) +
-    `<div class="btns mid"><button class="b ghost danger" data-a="resetstats" data-confirm="Tap again to confirm">Reset weak spots</button></div>` +
+    `<div class="btns mid"><button class="b ghost danger" data-a="resetstats" data-hold>Hold to reset weak spots</button></div>` +
     `<p class="muted small center">Clears this list and your right/wrong record for every situation (drill and table), so the drill stops favoring past mistakes.</p></div>`;
   return h;
 }

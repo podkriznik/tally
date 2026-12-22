@@ -324,7 +324,8 @@ const A = {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled || b.ariaDisabled === 'true') return;
-  // data-confirm (destructive buttons): the first tap arms the button and shows the confirm text for 3 s;
+  if ('hold' in b.dataset) return; // held, not tapped: see startHold()
+  // data-confirm (Import, which replaces the data): the first tap arms the button and shows the confirm text for 3 s;
   // only a second tap while armed runs the action.
   if (b.dataset.confirm && !b.classList.contains('armed')) {
     const label = b.textContent;
@@ -334,11 +335,60 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.classList.contains('chip')) bump = b.dataset.a;
+  run(b);
+});
+/** Run a button's data-a action. */
+function run(b) {
   const [name, ...args] = b.dataset.a.split(':');
   // Any action (except the count steppers) dismisses the feedback toast; actions that produce feedback show a new one.
   if (name !== 'stp') hideToast();
   A[name]?.(...args);
+}
+
+// data-hold (buttons that erase history): the action runs only after the button has been held for HOLD ms,
+// with a finger, the mouse, or Enter / Space. Letting go early or sliding off cancels it and says how long to hold.
+const HOLD = 3000;
+let hold = null; // { b, label, timer }
+function startHold(b) {
+  endHold();
+  clearTimeout(b.tipTimer);
+  const label = b.dataset.label ??= b.textContent;
+  b.style.minWidth = b.offsetWidth + 'px'; // the text changes, the button's size doesn't
+  b.style.setProperty('--hold', HOLD + 'ms');
+  b.textContent = 'Keep holding…';
+  b.classList.add('holding');
+  hold = { b, label, timer: setTimeout(() => { hold = null; if (b.isConnected) run(b); }, HOLD) };
+}
+function endHold() {
+  if (!hold) return;
+  const { b, label, timer } = hold;
+  hold = null;
+  clearTimeout(timer);
+  b.classList.remove('holding');
+  b.textContent = `Hold for ${HOLD / 1000} seconds`;
+  b.tipTimer = setTimeout(() => { b.textContent = label; }, 1500);
+}
+const holdBtn = e => e.target.closest?.('[data-hold]');
+document.addEventListener('pointerdown', e => { const b = holdBtn(e); if (b && e.isPrimary && e.button === 0) startHold(b); });
+document.addEventListener('pointermove', e => {
+  if (!hold || !e.isPrimary) return;
+  const r = hold.b.getBoundingClientRect(), m = 16; // a finger may drift a little past the edge
+  if (e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) endHold();
 });
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, endHold);
+// only the held button's own focus: pressing it also takes focus from whatever had it before
+document.addEventListener('focusout', e => { if (e.target === hold?.b) endHold(); });
+addEventListener('blur', endHold);
+document.addEventListener('contextmenu', e => { if (holdBtn(e)) e.preventDefault(); }); // Android long press
+// capture: runs before the shortcuts below, which would take Enter / Space for the main button
+document.addEventListener('keydown', e => {
+  const b = holdBtn(e);
+  if (!b || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (!e.repeat) startHold(b);
+}, true);
+document.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') endHold(); });
 
 /** Change a setting (rules / training). Pickers re-render at once; switches wait 0.2 s so the knob's
  *  slide plays before the re-render replaces the element. */

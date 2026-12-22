@@ -236,10 +236,14 @@ p.small{font-size:13px;line-height:1.4;max-width:46ch;margin-inline:auto;text-wr
 /* secondary button: outlined, so it still reads as tappable next to the gold primary */
 button.b.ghost{background:none;flex:0 0 auto;min-width:0;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 button.b.ghost:hover{background:var(--surface2)}
-/* destructive (reset stats): red outline; data-confirm arms it on the first tap (solid red), the second tap acts */
+/* destructive (reset stats): red outline; data-hold fills it while it's held (main.js), and it acts once full.
+   touch-action / user-select: a long press must not scroll, select text or open the callout */
 button.b.danger{color:var(--bad);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 45%,transparent)}
 button.b.danger:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
-button.b.danger.armed{background:var(--bad);color:#fff;box-shadow:none}
+button.b[data-hold]{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button.b[data-hold]::before{content:"";position:absolute;inset:0;background:var(--bad);opacity:.28;transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform .2s ease-out}
+button.b[data-hold].holding{transform:none}
+button.b[data-hold].holding::before{transform:none;transition:transform var(--hold) linear}
 button.b:disabled,button.b[aria-disabled=true]{opacity:.4;cursor:default;transform:none}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* decision chips: fixed 3 + 2 grid (Hit Stand Double / Split Surrender); letters match the chart codes */
