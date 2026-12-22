@@ -66,24 +66,29 @@ export function idxSpotWhy(m) {
 export const actPill = a => `<b class="pill k${a[0]}">${ACT[a]}</b>`;
 
 /** Feedback text for a decision: r is the result of best(). idx: mention the spot's index rules
- *  (on with index plays, and always in the drill's index mode). */
+ *  (at the table: the index plays setting; in the drill: its Index plays mode).
+ *  Returns { html, more }: html is the one line with the right play; more (or '') is the index explanation,
+ *  which a mistake card shows behind "Why?" (moreHTML) and a correct answer leaves out. */
 export function explain(r, c, up, tc, o, idx = S.dev) {
-  let s = `${describe(c)} vs ${upName(up)}: ${actPill(r.a)}`;
+  let html = `${describe(c)} vs ${upName(up)}: ${actPill(r.a)}`, more = '';
   const m = r.e || idx ? devMatches(c, up, S, o) : [];
   if (r.e && r.a !== r.b) {
-    s += `. At TC ${fmt(tc)} the index play applies: ${idxRule(m)}. ${idxWhy(r.e, r.a)} Basic strategy says ${actPill(r.b)}.`;
+    html += ` · index play at TC ${fmt(tc)}`;
+    more = `${idxRule(m)}. ${idxWhy(r.e, r.a)} Basic strategy says ${actPill(r.b)}.`;
   } else if (m.length) {
-    s += `. With the count: ${idxRule(m)}. At TC ${fmt(tc)} that's ${actPill(r.a)}, the same as basic strategy.`;
+    more = `With the count: ${idxRule(m)}. At TC ${fmt(tc)} that's ${actPill(r.a)}, the same as basic strategy.`;
   }
-  return s;
+  return { html, more };
 }
+/** A mistake's explanation, folded behind "Why?" (native <details>: tapping it isn't an action, so the card stays). */
+const moreHTML = fb => (!fb.ok && fb.more ? `<details class="more"><summary>Why?</summary><p>${fb.more}</p></details>` : '');
 
 const UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
-/** Round "?" button for the felt's dealer label row; toggles the hint panel. Until you've opened a hint
- *  once (tally_tip), a small "Not sure? Tap ?" bubble sits next to it. */
+/** Round "?" button for the label row of your hand on the felt; toggles the hint panel. Until you've opened
+ *  a hint once (tally_tip), a small "Not sure?" bubble sits next to it (once the cards are down, see dealCards). */
 export const hintBtn = (act, open, off = false) =>
-  (store.get('tally_tip', 0) ? '' : `<span class="tipbub${off ? ' off' : ''}" aria-hidden="true">Not sure? Tap <b>?</b></span>`) + (off
+  (store.get('tally_tip', 0) ? '' : `<span class="tipbub${off ? ' off' : ''}" aria-hidden="true">Not sure?</span>`) + (off
     // answered: the button (and the nudge) go invisible but keep their space, so the felt doesn't change height
     ? '<button class="qbtn off" disabled tabindex="-1" aria-hidden="true">?</button>'
     : `<button class="qbtn${open ? ' on' : ''}" data-a="${act}" aria-label="${open ? 'Hide hint' : 'Hint'}" aria-pressed="${open}" title="Hint">?</button>`);
@@ -143,7 +148,7 @@ export function toast(fb) {
   clearTimeout(toastT);
   el.className = 'toast ' + (fb.ok ? 'ok' : 'bad');
   el.innerHTML = badge(fb.ok) +
-    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}</div></div>` +
+    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div>` +
     `<button data-a="toastx" aria-label="Dismiss">✕</button>`;
   el.hidden = false;
   void el.offsetWidth; // restart the slide-in when one toast replaces another
@@ -170,8 +175,10 @@ export function placeFeedback() {
   if (!slot) { const fb = inline; hideToast(); toast(fb); return; }
   const fb = inline, first = fresh(fb);
   slot.innerHTML = `<div class="result ${fb.ok ? 'ok' : 'bad'}${first ? ' pop' : ''}" role="status" style="--el:${fb.t0 - Date.now()}ms">${badge(fb.ok)}` +
-    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}</div></div></div>`;
+    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div></div>`;
   if (first && !fb.ok) revealCard(slot.firstChild);
+  // opening "Why?" makes the card taller: scroll it into view if it now runs off the screen
+  slot.querySelector('details')?.addEventListener('toggle', e => { if (e.target.open) revealCard(slot.firstChild); });
 }
 /** Scroll a new mistake card into view, but only when a real part of it (40px+) is below the screen: a tiny
  *  scroll would just look like the page jumped. The card floats over the phone's tab bar (it's above the
@@ -245,6 +252,10 @@ export function actionBtns(act, o, canHit = true, mark = null, good = null) {
   return `<div class="chips${S.sur ? '' : ' nosur'}${mark ? ' mark' : ''}">${b('H', 'Hit', canHit)}${b('S', 'Stand', true)}${b('D', 'Double', o.canDouble)}` +
     `${b('P', 'Split', o.canSplit)}${S.sur ? b('R', 'Surrender', o.canSurrender) : ''}</div>`;
 }
+
+/** Button that erases history: a trash can + label; acts after being held (data-hold, see startHold() in main.js,
+ *  which swaps the text in the span). */
+export const resetBtn = (act, label) => `<button class="b ghost danger" data-a="${act}" data-hold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg><span>${label}</span></button>`;
 
 /** One cell of the stats strip: big value over a small label. Wrap cells in <div class="stats">. */
 export const stat = (label, value, attr = '') => `<div><b${attr}>${value}</b><span>${label}</span></div>`;

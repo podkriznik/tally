@@ -56,7 +56,7 @@ function flip(before) {
 
 // Tab bar: built once; each render only moves the 'on' class and the sliding pill (.ind) under the
 // selected tab, so the pill glides from tab to tab. On Settings / the guide no tab is selected: pill hidden.
-// Tab icons, shown above the labels on phones only (style.css): cards, target, tally mark, chart grid.
+// Tab icons, shown beside the labels, above them on phones (style.css): cards, target, tally mark, chart grid.
 const TAB_ICON = {
   table: '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5l9.2 2.4a2 2 0 0 1 1.4 2.5l-3 11"/>',
   drill: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
@@ -159,6 +159,8 @@ function dealCards() {
   }
   const landed = t - step + fly;
   for (const e of v.querySelectorAll('.tag.pop, .fb.info.pop')) e.style.animationDelay = `${landed}ms`;
+  // the hint nudge appears once the cards are down (they fly in right past it); delays for tipin, tipnudge
+  for (const e of v.querySelectorAll('.tipbub')) e.style.animationDelay = `${landed + 250}ms, ${landed + 850}ms`;
   return landed;
 }
 
@@ -324,7 +326,8 @@ const A = {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b || b.disabled || b.ariaDisabled === 'true') return;
-  // data-confirm (destructive buttons): the first tap arms the button and shows the confirm text for 3 s;
+  if ('hold' in b.dataset) return; // held, not tapped: see startHold()
+  // data-confirm (Import, which replaces the data): the first tap arms the button and shows the confirm text for 3 s;
   // only a second tap while armed runs the action.
   if (b.dataset.confirm && !b.classList.contains('armed')) {
     const label = b.textContent;
@@ -334,11 +337,72 @@ document.addEventListener('click', e => {
     return;
   }
   if (b.classList.contains('chip')) bump = b.dataset.a;
+  run(b);
+});
+/** Run a button's data-a action. */
+function run(b) {
   const [name, ...args] = b.dataset.a.split(':');
   // Any action (except the count steppers) dismisses the feedback toast; actions that produce feedback show a new one.
   if (name !== 'stp') hideToast();
   A[name]?.(...args);
+}
+
+// data-hold (buttons that erase history): the action runs only after the button has been held for HOLD ms,
+// with a finger, the mouse, or Enter / Space. Letting go early or sliding off cancels it and says how long to hold.
+const HOLD = 3000;
+let hold = null; // { b, label, timer }
+function startHold(b) {
+  endHold();
+  clearTimeout(b.tipTimer);
+  const label = b.dataset.label ??= b.querySelector('span').textContent;
+  b.style.minWidth = b.offsetWidth + 'px'; // the text changes, the button's size doesn't
+  b.style.setProperty('--hold', HOLD + 'ms');
+  b.querySelector('span').textContent = 'Keep holding…';
+  b.classList.remove('done');
+  b.classList.add('holding');
+  hold = { b, label, timer: setTimeout(() => { hold = null; if (b.isConnected) { run(b); holdDone(b.dataset.a, label); } }, HOLD) };
+}
+/** Confirm on the button itself (the toast is at the top of the screen): green with a check for 2 s.
+ *  The action re-rendered the view, so this looks up the new copy of the button. */
+function holdDone(a, label) {
+  const b = $('view').querySelector(`[data-hold][data-a="${a}"]`);
+  if (!b) return;
+  b.dataset.label = label;
+  b.style.minWidth = b.offsetWidth + 'px';
+  b.querySelector('span').textContent = '✓ Reset done';
+  b.classList.add('done');
+  b.tipTimer = setTimeout(() => { b.classList.remove('done'); b.querySelector('span').textContent = label; }, 2000);
+}
+function endHold() {
+  if (!hold) return;
+  const { b, label, timer } = hold;
+  hold = null;
+  clearTimeout(timer);
+  b.classList.remove('holding');
+  b.querySelector('span').textContent = `Hold for ${HOLD / 1000} seconds`;
+  b.tipTimer = setTimeout(() => { b.querySelector('span').textContent = label; }, 1500);
+}
+const holdBtn = e => e.target.closest?.('[data-hold]');
+document.addEventListener('pointerdown', e => { const b = holdBtn(e); if (b && e.isPrimary && e.button === 0) startHold(b); });
+document.addEventListener('pointermove', e => {
+  if (!hold || !e.isPrimary) return;
+  const r = hold.b.getBoundingClientRect(), m = 16; // a finger may drift a little past the edge
+  if (e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) endHold();
 });
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, endHold);
+// only the held button's own focus: pressing it also takes focus from whatever had it before
+document.addEventListener('focusout', e => { if (e.target === hold?.b) endHold(); });
+addEventListener('blur', endHold);
+document.addEventListener('contextmenu', e => { if (holdBtn(e)) e.preventDefault(); }); // Android long press
+// capture: runs before the shortcuts below, which would take Enter / Space for the main button
+document.addEventListener('keydown', e => {
+  const b = holdBtn(e);
+  if (!b || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (!e.repeat) startHold(b);
+}, true);
+document.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') endHold(); });
 
 /** Change a setting (rules / training). Pickers re-render at once; switches wait 0.2 s so the knob's
  *  slide plays before the re-render replaces the element. */
@@ -346,7 +410,7 @@ function setOption(k, v, later = false) {
   S[k] = v;
   saveSettings();
   if (['decks', 'pen'].includes(k)) table.resetShoe();
-  if (['dev', 'sur', 'das', 'h17', 'decks', 'drmode'].includes(k)) drill.resetDrill();
+  if (['sur', 'das', 'h17', 'decks', 'drmode'].includes(k)) drill.resetDrill();
   if (later) setTimeout(render, 200); else render();
 }
 A.setopt = (k, v) => setOption(k, +v);
@@ -357,7 +421,7 @@ A.beginner = () => {
   saveSettings();
   drill.resetDrill();
   render();
-  toast({ ok: true, title: 'Set up for beginners', html: 'Index plays off, the count shown at the table, one other player, slow dealing. Change any of it in Settings.' });
+  toast({ ok: true, title: 'Set up for beginners', html: 'Index plays off at the table, the count shown, one other player, slow dealing. Change any of it in Settings.' });
 };
 
 document.addEventListener('change', e => {
@@ -371,6 +435,7 @@ document.addEventListener('change', e => {
 // Tab-specific keys (count drill pacing, continue after a mistake) are handled first by the tabs.
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('summary')) return; // opens "Why?", doesn't continue
   count.onKey(e); drill.onKey(e); table.onKey(e);
   if (e.defaultPrevented) return;
   const k = e.key.length === 1 ? e.key.toUpperCase() : e.key;

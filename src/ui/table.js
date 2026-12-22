@@ -115,7 +115,7 @@ function heroAct(a) {
   T.hint = T.hinted = false;
   if (!hinted) { T.st.dec++; if (ok) T.st.ok++; logDay({ dec: 1, ok: ok ? 1 : 0 }); }
   record(keyFor(v, up, o, !!r.e), ok && !hinted);
-  feedback({ ok, title: ok ? 'Correct' : `You chose ${ACT[a]}`, html: explain(r, v, up, tc, o), hinted });
+  feedback({ ok, title: ok ? 'Correct' : `You chose ${ACT[a]}`, ...explain(r, v, up, tc, o), hinted });
   if (ok) play(a);
   else { T.miss = { right: r.a, wrong: a }; app.render(); }
 }
@@ -232,14 +232,14 @@ function welcome() {
     `<button class="start${cls}" data-a="${a}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[icon]}</svg></span><span><b>${title}</b><small>${sub}</small></span></button>`;
   return `<div class="felt welcome">
     <svg class="wmk" viewBox="0 0 24 24" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M7.5 6.5v11M10.5 6.5v11M13.5 6.5v11M16.5 6.5v11" stroke="#fff" stroke-width="1.7"/><path d="M5.5 16L18.5 8" stroke="var(--accent)" stroke-width="1.9"/></g></svg>
-    <p class="tag-line">Learn blackjack basic strategy and Hi-Lo card counting, one hand at a time.</p>
+    <p class="tag-line">Learn blackjack basic strategy and Hi‑Lo card counting, one hand at a time.</p>
   </div>
   <div class="side starts">
+    ${opt('deal', 'play', 'Play a shoe', `${S.decks} decks, ${S.others} other player${S.others === 1 ? '' : 's'}. Keep the count as you play.`, ' primary')}
     ${opt('guide', 'learn', 'Learn the basics', 'Rules, terms and how counting works')}
     ${opt('tab:drill', 'drill', 'Drill strategy', 'Quick decisions, focused on your weak spots')}
-    ${opt('deal', 'play', 'Play a shoe', `${S.decks} decks, ${S.others} other player${S.others === 1 ? '' : 's'}. Keep the count as you play.`, ' primary')}
     ${Object.entries(BEGINNER).every(([k, v]) => S[k] === v) ? ''
-      : '<button class="b ghost newbie" data-a="beginner">New to blackjack? Set me up for beginners</button>'}
+      : '<button class="newbie" data-a="beginner">New to blackjack? <b>Set me up for beginners</b></button>'}
   </div>`;
 }
 
@@ -288,11 +288,8 @@ export function render() {
   if (T.phase === 'hero' && T.hint) { const x = T.hero[T.hi]; h = hintHTML(vals(x), d[0].v, opts(x), S.showCount ? sh.tc() : null); }
   h += `<div class="felt">`;
   if (T.shuffled) h += `<p class="muted">New shoe shuffled. Count starts at 0.</p>`;
-  h += `<div><div class="lbl">Dealer <b>${T.hole ? '' : totalTxt(dv)}</b>${T.phase === 'hero' ? hintBtn('hint', T.hint, !!T.miss) : ''}</div><div class="cards">${cardHTML(d[0])}${T.hole ? backHTML(d[1]) : d.slice(1).map(cardHTML).join('')}</div></div>`;
-  if (T.others.length) {
-    h += `<div class="seats sm">` + T.others.map((o, i) =>
-      `<div class="seat"><div class="lbl">Player ${i + 1} <b>${totalTxt(vals(o))}</b></div><div class="cards">${o.c.map(cardHTML).join('')}</div></div>`).join('') + `</div>`;
-  }
+  // top row (.duo): the dealer, then your hand(s) beside it; the other players go underneath
+  h += `<div class="duo"><div class="dealer"><div class="lbl">Dealer <b>${T.hole ? '' : totalTxt(dv)}</b></div><div class="cards">${cardHTML(d[0])}${T.hole ? backHTML(d[1]) : d.slice(1).map(cardHTML).join('')}</div></div>`;
   h += `<div class="hands">` + T.hero.map((x, i) => {
     const active = T.phase === 'hero' && i === T.hi;
     let tag = '';
@@ -300,8 +297,13 @@ export function render() {
       const n = x.net;
       tag = ` <span class="tag ${n > 0 ? 'win' : n < 0 ? 'lose' : 'push'}${newRes ? ' pop' : ''}">${x.sur ? 'surrendered ' : ''}${x.bj && n > 0 ? 'blackjack ' : ''}${n > 0 ? '+' : ''}${n}</span>`;
     }
-    return `<div class="hand${active ? ' act' : ''}"><div class="lbl">You${T.hero.length > 1 ? ' ' + (i + 1) : ''} <b>${totalTxt(vals(x))}</b>${x.bet > 1 ? ' <span class="tag">doubled</span>' : ''}${tag}</div><div class="cards">${x.c.map(cardHTML).join('')}${stackHTML(x, newRes)}</div></div>`;
+    return `<div class="hand${active ? ' act' : ''}"><div class="lbl">You${T.hero.length > 1 ? ' ' + (i + 1) : ''} <b>${totalTxt(vals(x))}</b>${x.bet > 1 ? ' <span class="tag">doubled</span>' : ''}${tag}${active ? hintBtn('hint', T.hint, !!T.miss) : ''}</div><div class="cards">${x.c.map(cardHTML).join('')}${stackHTML(x, newRes)}</div></div>`;
   }).join('') + `</div></div>`;
+  if (T.others.length) {
+    h += `<div class="seats sm">` + T.others.map((o, i) =>
+      `<div class="seat"><div class="lbl">Player ${i + 1} <b>${totalTxt(vals(o))}</b></div><div class="cards">${o.c.map(cardHTML).join('')}</div></div>`).join('') + `</div>`;
+  }
+  h += `</div>`;
 
   // Everything after the felt goes in .side: the right column on wide screens, invisible to layout on phones.
   h += `<div class="side">`;

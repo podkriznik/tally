@@ -34,7 +34,7 @@ export function render() {
   const bestCps = Math.max(0, ...all.map(([, d]) => d.cps || 0));
   let h = `<div class="btns"><button class="b ghost" data-a="back">← Back</button></div>
     <div class="panel"><h2>Progress</h2><p class="muted">Your practice day by day: decisions from the drill and the table, count checks, and count drill speed.</p></div>
-    <div class="stats">${stat('days practiced', all.filter(([, d]) => d.dec || d.cq || d.cps).length)}${stat('decisions', dec.toLocaleString())}` +
+    <div class="stats five">${stat('days practiced', all.filter(([, d]) => d.dec || d.cq || d.cps).length)}${stat('decisions', dec.toLocaleString())}` +
     `${stat('accuracy', dec ? Math.round((ok / dec) * 100) + '%' : '–', tone.pct(ok, dec))}${stat('best streak', store.get('tally_streak', 0))}` +
     `${stat('best speed', bestCps ? bestCps.toFixed(1) + '/s' : '–')}</div>`;
   if (!all.length) return h + `<div class="panel"><p class="muted">Play a few hands or drill a little: your progress shows up here, day by day.</p></div>`;
