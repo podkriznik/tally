@@ -243,6 +243,7 @@ button.b.danger:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
 button.b[data-hold]{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button.b[data-hold]::before{content:"";position:absolute;inset:0;background:var(--bad);opacity:.28;transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform .2s ease-out}
 button.b[data-hold].holding{transform:none}
+button.b[data-hold].done{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--good) 55%,transparent)}
 button.b[data-hold].holding::before{transform:none;transition:transform var(--hold) linear}
 button.b:disabled,button.b[aria-disabled=true]{opacity:.4;cursor:default;transform:none}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

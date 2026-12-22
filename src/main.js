@@ -356,8 +356,20 @@ function startHold(b) {
   b.style.minWidth = b.offsetWidth + 'px'; // the text changes, the button's size doesn't
   b.style.setProperty('--hold', HOLD + 'ms');
   b.textContent = 'Keep holding…';
+  b.classList.remove('done');
   b.classList.add('holding');
-  hold = { b, label, timer: setTimeout(() => { hold = null; if (b.isConnected) run(b); }, HOLD) };
+  hold = { b, label, timer: setTimeout(() => { hold = null; if (b.isConnected) { run(b); holdDone(b.dataset.a, label); } }, HOLD) };
+}
+/** Confirm on the button itself (the toast is at the top of the screen): green with a check for 2 s.
+ *  The action re-rendered the view, so this looks up the new copy of the button. */
+function holdDone(a, label) {
+  const b = $('view').querySelector(`[data-hold][data-a="${a}"]`);
+  if (!b) return;
+  b.dataset.label = label;
+  b.style.minWidth = b.offsetWidth + 'px';
+  b.textContent = '✓ Reset done';
+  b.classList.add('done');
+  b.tipTimer = setTimeout(() => { b.classList.remove('done'); b.textContent = label; }, 2000);
 }
 function endHold() {
   if (!hold) return;
