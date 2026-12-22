@@ -36,6 +36,7 @@ src/ui/drill.js    Strategy drill, weighted toward missed situations. Two modes 
                    stats key into the situation, your record, the correct play + reason() from charts.js,
                    and its index rule.
 src/ui/count.js    Deck countdown (options are segmented pickers, data-a="cdopt:<key>:<value>") + true count drill.
+                   The '?' in the countdown's header (cdhelp) opens how it works.
 src/ui/charts.js   "Strategy" tab (key 'charts'): strategy chart for the current rules + index table. Tapping a
                    cell (data-a="chcell:<row>:<up>") lights its row/column and shows a one-line reason
                    from why() (rule-based text, no made-up odds) plus the index rule for that spot.

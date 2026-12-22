@@ -339,8 +339,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .stepper output.tick{animation:tick .16s ease-out}
 @keyframes tick{from{transform:scale(1.12)}}
 /* count drill setup: label + segmented picker per option */
+/* count drill: panel title with a '?' that opens the explanation below it */
+.hq{display:flex;align-items:center;gap:10px}
+.hq+p{margin-top:-6px}
+.hq .qbtn{position:relative;background:var(--surface2);color:var(--muted)}
+.hq .qbtn::after{content:"";position:absolute;inset:-8px} /* 44px tap target */
+.hq .qbtn:hover{background:var(--surface2h);color:var(--ink)}
+.hq .qbtn.on{background:color-mix(in srgb,var(--tabOn) 15%,var(--surface));color:var(--tabOn)}
+.cdhow{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.cdhow p{margin:0;color:var(--muted)}
+.cdhow .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cdhow .hl span{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:10px;background:var(--surface2);color:var(--muted);line-height:1.3}
+.cdhow .hl b{font-size:17px;color:var(--ink)}
 .opt{display:flex;flex-direction:column;gap:6px}
 .opt>span{font-size:13px;color:var(--muted)}
+@media (max-width:360px){.opt .seg button{padding-inline:4px}} /* all seven speeds fit on the narrowest phones */
 /* run: progress line on the felt */
 .runbar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .runbar .bar{flex:1;background:rgba(255,255,255,.14)}

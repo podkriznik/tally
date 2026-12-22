@@ -7,6 +7,7 @@ const CD = Object.assign({ speed: 1, per: 1, len: 52 }, store.get('tally_cd', {}
   { phase: 'setup', i: 0, deck: [], shown: [], timer: null, flip: 0, ans: 0, t0: 0, t1: 0, res: null });
 const CDbest = store.get('tally_cdbest', {});
 const TD = { q: null, res: null };
+let HELP = false; // the countdown's explanation is open ('?' in its header)
 
 function start() {
   clearTimeout(CD.timer);
@@ -69,6 +70,7 @@ export function onKey(e) {
 
 export const actions = {
   cdopt: (k, v) => { setOption(k, +v); app.render(); },
+  cdhelp: () => { HELP = !HELP; app.render(); },
   cdstart: start,
   cdnext: next,
   cdstop: () => { clearTimeout(CD.timer); CD.phase = 'setup'; app.render(); },
@@ -91,7 +93,10 @@ export function render() {
         (r.rec ? '<b>New best time!</b>' : bk ? `best ${bk.toFixed(1)} s` : 'no best time yet (only correct runs count)');
       h += resultCard(r);
     }
-    h += `<div class="panel"><h2>Count down the deck</h2><p class="muted">Cards flash one group at a time. Keep the Hi-Lo running count (2–6 = +1, 7–9 = 0, 10–A = −1) and enter it at the end. A full deck always ends at 0, so use a shorter run to test yourself.</p>
+    h += `<div class="panel"><div class="hq"><h2>Count down the deck</h2><button class="qbtn${HELP ? ' on' : ''}" data-a="cdhelp" aria-label="${HELP ? 'Hide' : 'Show'} how it works" aria-expanded="${HELP}" title="How it works">?</button></div>
+    <p class="muted">Keep the running count as cards flash.</p>
+    ${HELP ? `<div class="cdhow"><div class="hl"><span><b>+1</b>2–6</span><span><b>0</b>7–9</span><span><b>−1</b>10–A</span></div>
+      <p>Add up the Hi‑Lo values and enter the total at the end. A full deck always ends at 0, so use a shorter run to test yourself.</p></div>` : ''}
     <div class="opt"><span>Speed</span>${seg('speed', [[0, 'Tap'], [2, '2s'], [1.5, '1.5s'], [1, '1s'], [0.7, '.7s'], [0.5, '.5s'], [0.35, '.35s']])}</div>
     <div class="opt"><span>Cards per flash</span>${seg('per', [[1, '1'], [2, '2'], [3, '3']])}</div>
     <div class="opt"><span>Length</span>${seg('len', [[10, '10'], [26, '26'], [39, '39'], [52, 'Deck'], [104, '2 decks']])}</div>
