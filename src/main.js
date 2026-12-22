@@ -159,6 +159,8 @@ function dealCards() {
   }
   const landed = t - step + fly;
   for (const e of v.querySelectorAll('.tag.pop, .fb.info.pop')) e.style.animationDelay = `${landed}ms`;
+  // the hint nudge appears once the cards are down (they fly in right past it); delays for tipin, tipnudge
+  for (const e of v.querySelectorAll('.tipbub')) e.style.animationDelay = `${landed + 250}ms, ${landed + 850}ms`;
   return landed;
 }
 

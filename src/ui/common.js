@@ -80,10 +80,10 @@ export function explain(r, c, up, tc, o, idx = S.dev) {
 
 const UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
-/** Round "?" button for the felt's dealer label row; toggles the hint panel. Until you've opened a hint
- *  once (tally_tip), a small "Not sure? Tap ?" bubble sits next to it. */
+/** Round "?" button for the label row of your hand on the felt; toggles the hint panel. Until you've opened
+ *  a hint once (tally_tip), a small "Not sure?" bubble sits next to it (once the cards are down, see dealCards). */
 export const hintBtn = (act, open, off = false) =>
-  (store.get('tally_tip', 0) ? '' : `<span class="tipbub${off ? ' off' : ''}" aria-hidden="true">Not sure? Tap <b>?</b></span>`) + (off
+  (store.get('tally_tip', 0) ? '' : `<span class="tipbub${off ? ' off' : ''}" aria-hidden="true">Not sure?</span>`) + (off
     // answered: the button (and the nudge) go invisible but keep their space, so the felt doesn't change height
     ? '<button class="qbtn off" disabled tabindex="-1" aria-hidden="true">?</button>'
     : `<button class="qbtn${open ? ' on' : ''}" data-a="${act}" aria-label="${open ? 'Hide hint' : 'Hint'}" aria-pressed="${open}" title="Hint">?</button>`);

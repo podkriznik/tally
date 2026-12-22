@@ -191,6 +191,31 @@ p{margin:0}
 .hands{display:flex;gap:16px;flex-wrap:wrap}
 .hand{display:flex;flex-direction:column;padding:6px;border-radius:12px;border:2px solid transparent}
 .hand.act{border-color:var(--accent)}
+/* felt top row: the dealer on the left, your hand beside it (stacked, the felt was twice as tall).
+   Your side is a container, so the hint nudge can drop out where it doesn't fit (narrow phones). */
+.duo{display:flex;gap:24px;align-items:flex-start}
+.duo>.dealer{flex:none}
+.duo>.hands{flex:1;min-width:0;container:hands/inline-size}
+.duo>.you{flex:1;min-width:0;container:you/inline-size}
+.duo>.dealer:has(+.hands){padding-top:8px} /* level with the labels inside the hand boxes (border + padding) */
+.duo .hands>.hand:only-child{flex:1} /* one hand: its box fills your side, so the "?" sits at the felt's right edge */
+/* after a split your hands need the full width: back to the dealer above them (side by side they'd stack up) */
+.duo:has(.hand+.hand){flex-direction:column;gap:12px}
+.duo:has(.hand+.hand)>.hands{width:100%}
+.duo:has(.hand+.hand)>.dealer{padding-top:0}
+.duo .lbl{white-space:nowrap}
+/* the nudge needs "You soft 17" + "Not sure?" + "?" (~190px; the table's hand box adds 16px of border + padding) */
+@container hands (max-width:205px){.tipbub{display:none}.tipbub+.qbtn{margin-left:auto}}
+@container you (max-width:189px){.tipbub{display:none}.tipbub+.qbtn{margin-left:auto}}
+/* 3+ cards in a hand fan out, each leaving the rank in its corner visible, so a long hand (the dealer drawing
+   at the end) stays on one line. On phones the dealer's hole card also tucks under the upcard, for your side's room. */
+.duo .cards:has(>.pc~.pc~.pc)>.pc+.pc{margin-left:-20px}
+.duo .cards:has(>.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:-30px}
+@media (max-width:640px){
+  .felt:has(>.duo){gap:10px}
+  .duo .dealer .cards>.pc+.pc{margin-left:-20px}
+  .duo .dealer .cards:has(>.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:-30px}
+}
 /* bet stack at the end of the hand's card row, bottom-aligned: small purple chips with gold edge spots, stacked upward */
 .stack{position:relative;align-self:flex-end;flex:none;width:22px;height:22px;margin:0 0 2px 6px;pointer-events:none}
 .mini{--k:var(--brand);--spot:var(--accent);position:absolute;right:0;bottom:calc(var(--i) * 4px);width:22px;height:22px;border-radius:50%;

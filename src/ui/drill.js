@@ -171,8 +171,9 @@ export function render() {
   // mode picker under the stats strip: the toast is sized to cover the strip, right under the tab bar
   h += `<div class="seg drmode">${[[0, 'Basic strategy'], [1, 'Index plays']].map(([v, t]) =>
     `<button data-a="setopt:drmode:${v}" class="${S.drmode == v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-  h += `<div class="felt"><div><div class="lbl">Dealer shows${hintBtn('drhint', SD.hint, !!SD.fb)}</div><div class="cards">${cardHTML(s.upCard)}</div></div>
-    <div><div class="lbl">Your hand <b>${totalTxt(s.c)}</b></div><div class="cards">${s.cards.map(cardHTML).join('')}</div></div>
+  // top row (.duo): the dealer's card, your hand beside it
+  h += `<div class="felt"><div class="duo"><div class="dealer"><div class="lbl">Dealer</div><div class="cards">${cardHTML(s.upCard)}</div></div>
+    <div class="you"><div class="lbl">You <b>${totalTxt(s.c)}</b>${hintBtn('drhint', SD.hint, !!SD.fb)}</div><div class="cards">${s.cards.map(cardHTML).join('')}</div></div></div>
     ${idx ? `<div class="lbl">True count <b>${s.tc >= 0 ? '+' : ''}${s.tc}</b></div>` : ''}</div>`;
   // feedback text goes to the toast (a mistake: under the chips, see fbSlot); after a mistake the chips show the right play and wait for it
   const miss = SD.fb && !SD.fb.ok;
