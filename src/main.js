@@ -352,10 +352,10 @@ let hold = null; // { b, label, timer }
 function startHold(b) {
   endHold();
   clearTimeout(b.tipTimer);
-  const label = b.dataset.label ??= b.textContent;
+  const label = b.dataset.label ??= b.querySelector('span').textContent;
   b.style.minWidth = b.offsetWidth + 'px'; // the text changes, the button's size doesn't
   b.style.setProperty('--hold', HOLD + 'ms');
-  b.textContent = 'Keep holding…';
+  b.querySelector('span').textContent = 'Keep holding…';
   b.classList.remove('done');
   b.classList.add('holding');
   hold = { b, label, timer: setTimeout(() => { hold = null; if (b.isConnected) { run(b); holdDone(b.dataset.a, label); } }, HOLD) };
@@ -367,9 +367,9 @@ function holdDone(a, label) {
   if (!b) return;
   b.dataset.label = label;
   b.style.minWidth = b.offsetWidth + 'px';
-  b.textContent = '✓ Reset done';
+  b.querySelector('span').textContent = '✓ Reset done';
   b.classList.add('done');
-  b.tipTimer = setTimeout(() => { b.classList.remove('done'); b.textContent = label; }, 2000);
+  b.tipTimer = setTimeout(() => { b.classList.remove('done'); b.querySelector('span').textContent = label; }, 2000);
 }
 function endHold() {
   if (!hold) return;
@@ -377,8 +377,8 @@ function endHold() {
   hold = null;
   clearTimeout(timer);
   b.classList.remove('holding');
-  b.textContent = `Hold for ${HOLD / 1000} seconds`;
-  b.tipTimer = setTimeout(() => { b.textContent = label; }, 1500);
+  b.querySelector('span').textContent = `Hold for ${HOLD / 1000} seconds`;
+  b.tipTimer = setTimeout(() => { b.querySelector('span').textContent = label; }, 1500);
 }
 const holdBtn = e => e.target.closest?.('[data-hold]');
 document.addEventListener('pointerdown', e => { const b = holdBtn(e); if (b && e.isPrimary && e.button === 0) startHold(b); });
