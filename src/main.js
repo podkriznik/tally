@@ -56,7 +56,7 @@ function flip(before) {
 
 // Tab bar: built once; each render only moves the 'on' class and the sliding pill (.ind) under the
 // selected tab, so the pill glides from tab to tab. On Settings / the guide no tab is selected: pill hidden.
-// Tab icons, shown above the labels on phones only (style.css): cards, target, tally mark, chart grid.
+// Tab icons, shown beside the labels, above them on phones (style.css): cards, target, tally mark, chart grid.
 const TAB_ICON = {
   table: '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M8 3.5l9.2 2.4a2 2 0 0 1 1.4 2.5l-3 11"/>',
   drill: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
