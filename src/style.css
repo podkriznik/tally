@@ -8,6 +8,7 @@
   --surface:light-dark(#ffffff,#1b1822);
   --surface2:light-dark(#ecebf2,#26222f); --surface2h:light-dark(#e1dfea,#302b3a);
   --seg:light-dark(#e8e6ef,#221f2a); --segOn:light-dark(#ffffff,#3b3646);
+  --tabOn:light-dark(#4f2d84,#f0b429); /* selected tab's icon and label, card icons, text links: purple on light, gold on dark (purple is unreadable there) */
   --line:light-dark(#e3e1ea,#2c2835);
   --ink:light-dark(#1c1a22,#f0eef4);
   --muted:light-dark(#6c6878,#a29dac);
@@ -18,6 +19,7 @@
   /* glass material (iOS "Liquid Glass" style), used by .glass and the phone tab bar: translucent fill,
      strong blur + saturation, a bright top edge, a faint light rim and a soft gloss on the upper half */
   --glass:light-dark(rgba(250,249,253,.5),rgba(38,34,46,.5));
+  --glassOn:light-dark(rgba(255,255,255,.78),rgba(255,255,255,.13)); /* selected tab's pill: the same glass, less see-through */
   --glassHi:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.24));
   --glassRim:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
   --glassGloss:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.07));
@@ -51,6 +53,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe
 .wm{font-family:var(--mono);font-weight:700;font-size:21px;letter-spacing:-.04em}
 .wm b{color:var(--accent);font-weight:700;margin-left:.04em}
 .top small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media (max-width:560px){.top small{display:none}} /* no room for the whole rule list (nor from 1000px, with the tabs in the header); the Strategy tab and Settings show it */
 .tbtn{margin-left:auto;flex:0 0 auto;width:36px;height:36px;border-radius:99px;border:0;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
 .tbtn:hover{color:var(--ink)}
 .tbtn+.tbtn{margin-left:6px} /* progress + settings sit together at the right */
@@ -67,13 +70,13 @@ nav button:hover,.seg button:hover{color:var(--ink)}
 .seg{position:relative}
 .seg button{position:relative;z-index:1}
 .seg .ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:8px;background:var(--segOn);box-shadow:0 1px 2px rgba(0,0,0,.1);pointer-events:none}
-/* The selected tab is a brand-purple pill (gold stays reserved for primary actions). It's one element,
+/* The selected tab has a colored icon + label (--tabOn) on a neutral pill. The pill is one element,
    .ind, that main.js sizes and moves under the selected button, so it glides from tab to tab. */
 nav{position:relative}
-nav button{position:relative;z-index:1}
-nav button .ti{display:none} /* icons only on phones (see the phone block) */
-nav button.on,nav button.on:hover{background:none;color:#fff;box-shadow:none}
-nav .ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:8px;background:var(--brand);pointer-events:none;
+nav button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:7px}
+nav button .ti{flex:none;width:17px;height:17px} /* beside the label; above it and larger on phones (see the phone block) */
+nav button.on,nav button.on:hover{background:none;color:var(--tabOn);box-shadow:none}
+nav .ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:8px;background:var(--segOn);box-shadow:0 1px 2px rgba(0,0,0,.1);pointer-events:none;
   transition:transform .32s cubic-bezier(.3,.8,.3,1),width .32s cubic-bezier(.3,.8,.3,1),opacity .2s}
 nav .ind.off{opacity:0}
 nav:not([data-ready="1"]) .ind{transition:none}
@@ -83,16 +86,16 @@ nav:not([data-ready="1"]) .ind{transition:none}
   -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
   box-shadow:inset 0 1px 0 var(--glassHi),inset 0 0 0 1px var(--glassRim),var(--glassShadow)}
 /* phones: the tab bar floats at the bottom within thumb reach, as a glass capsule; the selected tab is a
-   brighter glass pill inside it. Content scrolling behind it shows through, blurred. */
+   less transparent glass pill inside it. Content scrolling behind it shows through, blurred. */
 @media (max-width:640px){
   nav{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);margin:0;z-index:6;padding:5px;border-radius:999px;
     background-color:var(--glass);background-image:linear-gradient(180deg,var(--glassGloss),transparent 55%);
     -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
     box-shadow:inset 0 1px 0 var(--glassHi),inset 0 0 0 1px var(--glassRim)} /* no drop shadow under the tab bar */
-  nav button{padding:7px 4px 6px;font-size:11.5px;border-radius:999px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
-  nav button .ti{display:block;width:21px;height:21px}
-  nav .ind{top:5px;bottom:5px;border-radius:999px;background:color-mix(in srgb,var(--brand) 90%,transparent);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
+  nav button{padding:7px 4px 6px;font-size:11.5px;border-radius:999px;flex-direction:column;gap:2px;line-height:1.1}
+  nav button .ti{width:21px;height:21px}
+  nav .ind{top:5px;bottom:5px;border-radius:999px;background:var(--glassOn);
+    box-shadow:inset 0 1px 0 var(--glassHi),0 1px 3px rgba(24,12,48,.1)}
   /* room to scroll the last item clear of the tab bar (~60px incl. its offset) and, in Safari, the
      floating search bar below it that the page also scrolls behind (~80px) */
   main#view{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 170px)} /* #view: must beat the later base main{padding:…} */
@@ -101,11 +104,14 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 24px;display:flex;flex-direc
 /* .side groups what follows the felt (Table, Drill). It's invisible to layout by default... */
 .side{display:contents}
 /* ...and on wide screens it becomes the right column: felt left, chips / feedback / panels right.
-   The header and tab bar are this wide on every tab, so they don't resize when you switch; only the
+   The tab bar sits in the header row, centered between the logo and the buttons, as wide as its labels.
+   The header is this wide on every tab, so it doesn't resize when you switch; only the
    Table and Drill content (and their toast) go wide. */
 @media (min-width:1000px){
   .top{max-width:1100px}
-  nav{max-width:1068px;margin-inline:max(16px,calc((100% - 1068px) / 2))}
+  .top small{display:none} /* the tabs take its place */
+  header>nav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;width:max-content;max-width:none;margin:0 auto}
+  header>nav button{padding-inline:18px}
   body:is([data-tab=table],[data-tab=drill]) main{max-width:1100px}
   body:is([data-tab=table],[data-tab=drill]) #toast{max-width:1068px}
   body:is([data-tab=table],[data-tab=drill]) main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px 22px;align-items:start}
@@ -201,7 +207,7 @@ button.b.primary{background:var(--accent);color:var(--onAccent)}
 button.b.primary:hover{filter:brightness(1.05)}
 .btns.mid{justify-content:center}
 p.small{font-size:13px;line-height:1.4;max-width:46ch;margin-inline:auto;text-wrap:pretty}
-/* table welcome screen: logo on the felt, then three starting-point cards (the last is the gold primary) */
+/* table welcome screen: logo on the felt, then three starting-point cards (the first is the gold primary) */
 .felt.welcome{align-items:center;text-align:center;padding:26px 20px 22px;gap:6px}
 .wmk{width:84px;height:84px;margin:-6px 0 -4px}
 .tag-line{margin:0;font-size:16px;max-width:30ch;text-wrap:balance}
@@ -212,13 +218,15 @@ p.small{font-size:13px;line-height:1.4;max-width:46ch;margin-inline:auto;text-wr
 .start:active{transform:scale(.98)}
 .start b{display:block;font-size:16px;font-weight:650}
 .start small{display:block;color:var(--muted);font-size:13.5px;margin-top:1px}
-.start .si{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.start .si{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tabOn) 12%,transparent);color:var(--tabOn)}
 .start .si svg{width:22px;height:22px}
 .start.primary{background:var(--accent);color:var(--onAccent);box-shadow:none}
 .start.primary:hover{filter:brightness(1.05)}
 .start.primary small{color:color-mix(in srgb,var(--onAccent) 72%,transparent)}
 .start.primary .si{background:rgba(255,255,255,.3);color:var(--onAccent)}
-.starts .newbie{align-self:center;margin-top:2px}
+.starts .newbie{align-self:center;max-width:100%;min-height:44px;padding:4px 12px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.starts .newbie b{color:var(--tabOn);font-weight:600}
+.starts .newbie:hover b{text-decoration:underline;text-underline-offset:3px}
 /* how-to-play page */
 .panel.guide h2{font-size:18px}
 .panel.guide p{margin:0}
@@ -228,10 +236,17 @@ p.small{font-size:13px;line-height:1.4;max-width:46ch;margin-inline:auto;text-wr
 /* secondary button: outlined, so it still reads as tappable next to the gold primary */
 button.b.ghost{background:none;flex:0 0 auto;min-width:0;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 button.b.ghost:hover{background:var(--surface2)}
-/* destructive (reset stats): red outline; data-confirm arms it on the first tap (solid red), the second tap acts */
+/* destructive (reset stats): red outline; data-hold fills it while it's held (main.js), and it acts once full.
+   touch-action / user-select: a long press must not scroll, select text or open the callout */
 button.b.danger{color:var(--bad);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 45%,transparent)}
 button.b.danger:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
-button.b.danger.armed{background:var(--bad);color:#fff;box-shadow:none}
+button.b[data-hold]{display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button.b[data-hold]::before{content:"";position:absolute;inset:0;background:var(--bad);opacity:.28;transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform .2s ease-out}
+button.b[data-hold].holding{transform:none}
+button.b[data-hold] svg{flex:none;width:18px;height:18px}
+button.b[data-hold].done svg{display:none} /* the check replaces the trash can */
+button.b[data-hold].done{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--good) 55%,transparent)}
+button.b[data-hold].holding::before{transform:none;transition:transform var(--hold) linear}
 button.b:disabled,button.b[aria-disabled=true]{opacity:.4;cursor:default;transform:none}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* decision chips: fixed 3 + 2 grid (Hit Stand Double / Split Surrender); letters match the chart codes */
@@ -273,6 +288,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .center{text-align:center;margin:-4px 0 0}
 .chip:disabled{cursor:default;color:var(--muted);opacity:.55}
 .chip:disabled i{--k:var(--chipOff);--spot:var(--surface);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);filter:none;transform:none;animation:none}
+/* phones: bigger chips (the narrowest ones keep the base size) */
+@media (min-width:360px) and (max-width:599px){
+  .chip{font-size:14px}
+  .chip i{width:72px;height:72px;font-size:24px}
+}
 .chip:focus-visible{outline:none}
 .chip:focus-visible i{outline:2px solid var(--accent);outline-offset:3px}
 .fb{border-radius:12px;padding:11px 14px;font-size:15px}
@@ -335,8 +355,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .stepper output.tick{animation:tick .16s ease-out}
 @keyframes tick{from{transform:scale(1.12)}}
 /* count drill setup: label + segmented picker per option */
+/* count drill: panel title with a '?' that opens the explanation below it */
+.hq{display:flex;align-items:center;gap:10px}
+.hq+p{margin-top:-6px}
+.hq .qbtn{position:relative;background:var(--surface2);color:var(--muted)}
+.hq .qbtn::after{content:"";position:absolute;inset:-8px} /* 44px tap target */
+.hq .qbtn:hover{background:var(--surface2h);color:var(--ink)}
+.hq .qbtn.on{background:color-mix(in srgb,var(--tabOn) 15%,var(--surface));color:var(--tabOn)}
+.cdhow{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.cdhow p{margin:0;color:var(--muted)}
+.cdhow .hl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cdhow .hl span{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:10px;background:var(--surface2);color:var(--muted);line-height:1.3}
+.cdhow .hl b{font-size:17px;color:var(--ink)}
 .opt{display:flex;flex-direction:column;gap:6px}
 .opt>span{font-size:13px;color:var(--muted)}
+@media (max-width:360px){.opt .seg button{padding-inline:4px}} /* all seven speeds fit on the narrowest phones */
 /* run: progress line on the felt */
 .runbar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .runbar .bar{flex:1;background:rgba(255,255,255,.14)}
@@ -366,7 +399,7 @@ table.ch{border-collapse:separate;border-spacing:2px;font-size:13px;font-variant
 /* fixed layout: label column set here, the 10 upcard columns share the rest equally */
 table.ch tr:first-child th:first-child{width:3em}
 table.ch.hint{min-width:0}
-/* strategy chart: row labels stay put while a wide table scrolls sideways on phones; tapping a cell
+/* strategy chart: row labels stay put if the table ever has to scroll sideways; tapping a cell
    lights its row and column (the rest dims) and shows the reason under the table */
 table.ch th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
 table.ch td[data-a]{cursor:pointer;transition:opacity .2s}
@@ -413,6 +446,14 @@ table.ch th{color:var(--muted);font-weight:600;padding:3px 4px;text-align:center
 table.ch td{text-align:center;padding:5px 0;border-radius:5px;font-weight:600;color:#fff}
 table.ch th.on{color:var(--ink)}
 table.ch td.on{box-shadow:inset 0 0 0 2px var(--ink)}
+/* phones: all ten dealer columns fit without sideways scrolling; narrower cells are taller to stay easy to tap */
+@media (max-width:640px){
+  .tw:has(>table.ch){margin-inline:-8px}
+  table.ch{min-width:0}
+  table.ch:not(.hint) tr:first-child th:first-child{width:2.7em}
+  table.ch:not(.hint) th{padding-inline:0}
+  table.ch:not(.hint) td{padding-block:7px}
+}
 td.cH{background:var(--cH)}td.cS{background:var(--cS)}td.cD{background:var(--cD)}td.cP{background:var(--cP)}td.cR{background:var(--cR)}
 table.list{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 table.list td,table.list th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}

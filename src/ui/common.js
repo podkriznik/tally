@@ -246,6 +246,10 @@ export function actionBtns(act, o, canHit = true, mark = null, good = null) {
     `${b('P', 'Split', o.canSplit)}${S.sur ? b('R', 'Surrender', o.canSurrender) : ''}</div>`;
 }
 
+/** Button that erases history: a trash can + label; acts after being held (data-hold, see startHold() in main.js,
+ *  which swaps the text in the span). */
+export const resetBtn = (act, label) => `<button class="b ghost danger" data-a="${act}" data-hold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg><span>${label}</span></button>`;
+
 /** One cell of the stats strip: big value over a small label. Wrap cells in <div class="stats">. */
 export const stat = (label, value, attr = '') => `<div><b${attr}>${value}</b><span>${label}</span></div>`;
 /** Color class for a stat: an accuracy (90%+ green, 75%+ gold, below red) or a signed amount (+ green, − red). */

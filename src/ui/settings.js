@@ -1,6 +1,6 @@
 // Settings page (gear button in the header): appearance, help, rules + training options, house edge, your data.
 import { app, store } from '../state.js';
-import { $, toast } from './common.js';
+import { $, toast, resetBtn } from './common.js';
 import * as rules from './rules.js';
 import * as edge from './edge.js';
 
@@ -66,6 +66,6 @@ export function render() {
     `<div class="panel"><h2>Your data</h2><p class="muted">Stats and settings are stored only in this browser. Export them to keep a backup or to move them to another device; importing replaces what's here.</p>
       <div class="btns"><button class="b ghost" data-a="exportdata">Export</button><button class="b ghost" data-a="importdata" data-confirm="Tap again to pick a file">Import</button></div>
       <input type="file" id="importfile" accept="application/json,.json" data-import hidden>
-      <div class="btns mid"><button class="b ghost danger" data-a="resetall" data-confirm="Tap again to confirm">Reset table record</button></div>
+      <div class="btns mid">${resetBtn('resetall', 'Hold to reset table record')}</div>
       <p class="muted small center">Zeroes the Table tab's hands, correct %, units, count checks and bet accuracy. Weak spots, best times and settings stay.</p></div>`;
 }
