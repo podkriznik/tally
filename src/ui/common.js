@@ -68,7 +68,7 @@ export const actPill = a => `<b class="pill k${a[0]}">${ACT[a]}</b>`;
 /** Feedback text for a decision: r is the result of best(). idx: mention the spot's index rules
  *  (at the table: the index plays setting; in the drill: its Index plays mode).
  *  Returns { html, more }: html is the one line with the right play; more (or '') is the index explanation,
- *  which a mistake card shows behind "Why?" (moreHTML) and a correct answer leaves out. */
+ *  which a mistake card shows behind "Why?" (moreHTML). */
 export function explain(r, c, up, tc, o, idx = S.dev) {
   let html = `${describe(c)} vs ${upName(up)}: ${actPill(r.a)}`, more = '';
   const m = r.e || idx ? devMatches(c, up, S, o) : [];
@@ -118,30 +118,42 @@ export function fresh(o) {
 /** ' pop' the first time feedback object o is rendered (append to a class list). */
 export const pop = o => (fresh(o) ? ' pop' : '');
 
-/** Decision feedback banner under the tab bar (#toast lives in the header, outside #view, so re-renders
- *  don't touch it). Mistakes stay until the next action or ✕ (main.js hides it on every click);
- *  correct answers fade out on their own (with a draining progress line).
+/** Banner under the tab bar (#toast lives in the header, outside #view, so re-renders don't touch it), for
+ *  messages, and for mistakes when S.fbin is off. ok: fades out on its own (with a draining progress line);
+ *  otherwise it stays until the next action or ✕ (main.js hides it on every click).
  *  fb = { ok, title, html, hinted }: title is the bold first line, html the explanation under it. */
 let toastT;
 const TICK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', CROSS = '<path d="M7 7l10 10M17 7L7 17"/>';
-const badge = ok => `<span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ok ? TICK : CROSS}</svg></span>`;
+const icon = ok => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ok ? TICK : CROSS}</svg>`;
+const badge = ok => `<span class="ti">${icon(ok)}</span>`;
 /** In-page result (count checks, count drill, true count drill), styled like the toast: badge, title, details.
  *  o = { ok, title, html }; pops in the first time o renders. */
 export const resultCard = o =>
   `<div class="result ${o.ok ? 'ok' : 'bad'}${pop(o)}">${badge(o.ok)}<div class="tx"><div class="tt">${o.title}</div><div class="tb">${o.html}</div></div></div>`;
-/** Feedback for a decision (table, insurance, bet, drill). With S.fbin it doesn't use the banner: it's kept
- *  here and placeFeedback() shows it under the chips after each render. A correct answer fades after 2 s,
- *  a mistake stays until the next action. Other messages ("Weak spots reset", ...) use toast(). */
-let inline = null, inlineT;
+/** Feedback for a decision (table, insurance, bet, drill): fb = { ok, title, html, more, hinted, on, idx, what }.
+ *  A right answer has no text, only marks for MARK ms: a ✓ by your hand (markHTML) and on the chip (actionBtns).
+ *  A mistake keeps its ✗ and an explanation until the next action: a card (placeFeedback) with S.fbin, else the banner.
+ *  on: what the mark belongs to (the hand's object); idx: the count changed the play; what: 'bet', 'insurance'. */
+export const MARK = 1100;
+let last = null, inline = null;
 export function feedback(fb) {
-  if (!S.fbin) return toast(fb);
   hideToast();
-  inline = fb;
+  last = fb;
   fb.t0 = Date.now();
-  if (fb.ok) inlineT = setTimeout(() => {
-    $('view').querySelector('.fbslot .result')?.classList.add('out');
-    inlineT = setTimeout(hideToast, 250);
-  }, 2000);
+  if (fb.ok) return;
+  if (S.fbin) inline = fb; else toast(fb);
+}
+/** ms a right answer's marks stay visible (0: gone, or nothing to show). */
+export const markLeft = () => (last?.ok ? Math.max(0, last.t0 + MARK - Date.now()) : 0);
+/** Negative animation delay, so a re-render doesn't restart a mark. */
+const elapsed = () => `--el:${last.t0 - Date.now()}ms`;
+/** The ✓ / ✗ after a hand's total, for the decision made on o. It takes no space, so the label doesn't move. */
+export function markHTML(o) {
+  if (!last || last.on !== o || (last.ok && !markLeft())) return '';
+  const { ok, hinted, idx, what } = last, text = ok && hinted ? 'hint' : what || (ok && idx ? 'index' : '');
+  const say = ok ? (hinted ? 'Correct, with a hint: not scored' : idx ? 'Correct, an index play' : 'Correct') : 'Wrong';
+  return `<span class="verdict-at"><span class="verdict ${ok ? (hinted ? 'hinted' : 'ok') : 'bad'}" role="status" aria-label="${say}" style="${elapsed()}">` +
+    `${ok && hinted ? '' : icon(ok)}${text ? `<span>${text}</span>` : ''}</span></span>`;
 }
 export function toast(fb) {
   const el = $('toast');
@@ -157,26 +169,24 @@ export function toast(fb) {
 }
 export function hideToast() {
   clearTimeout(toastT);
-  clearTimeout(inlineT);
-  inline = null;
+  inline = last = null;
   $('view')?.querySelector('.fbslot .result')?.remove();
   const el = $('toast');
   if (el) el.hidden = true;
 }
 
-/** After each render (main.js): put pending feedback into the view's .fbslot, the zero-height spot under
- *  the chips (views add it with fbSlot), so the card floats over what's below and nothing moves. A re-render
- *  rebuilds the card without replaying its entrance, and the drain line of a correct answer keeps its place.
- *  A new mistake scrolls just enough to be seen. A view without a slot gets the banner. */
+/** After each render (main.js): put a pending mistake into the view's .fbslot, a spot without height over the top
+ *  of the table (or of the side panel on wide screens), so the card floats and nothing moves. A re-render rebuilds
+ *  the card without replaying its entrance. A view without a slot gets the banner. */
 export const fbSlot = '<div class="fbslot"></div>';
 export function placeFeedback() {
   if (!inline) return;
   const slot = $('view').querySelector('.fbslot');
-  if (!slot) { const fb = inline; hideToast(); toast(fb); return; }
+  if (!slot) { toast(inline); inline = null; return; }
   const fb = inline, first = fresh(fb);
-  slot.innerHTML = `<div class="result ${fb.ok ? 'ok' : 'bad'}${first ? ' pop' : ''}" role="status" style="--el:${fb.t0 - Date.now()}ms">${badge(fb.ok)}` +
+  slot.innerHTML = `<div class="result bad${first ? ' pop' : ''}" role="status">${badge(false)}` +
     `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div></div>`;
-  if (first && !fb.ok) revealCard(slot.firstChild);
+  if (first) revealCard(slot.firstChild);
   // opening "Why?" makes the card taller: scroll it into view if it now runs off the screen
   slot.querySelector('details')?.addEventListener('toggle', e => { if (e.target.open) revealCard(slot.firstChild); });
 }
@@ -195,7 +205,7 @@ const cardLabel = c => `${RANK_NAME[c.r] || c.r} of ${SUIT_NAME[c.s]}`;
 
 /** Card without animation (count drill, which flashes cards on its own). */
 export function cardFace(c, cls = '', attr = '') {
-  return `<div class="pc${c.s === '♥' || c.s === '♦' ? ' red' : ''}${cls}" role="img" aria-label="${cardLabel(c)}"${attr}><b aria-hidden="true">${c.r}</b><i aria-hidden="true">${c.s}</i></div>`;
+  return `<div class="pc${c.s === '♥' || c.s === '♦' ? ' red' : ''}${cls}" role="img" aria-label="${cardLabel(c)}"${attr}><b aria-hidden="true" data-s="${c.s}">${c.r}</b></div>`;
 }
 // Dealing: a card rendered for the first time gets .deal (flies in from the shoe), or .flip if it was
 // on the table face down (the dealer's hole card). c.n, when set, is the order the card left the shoe;
@@ -236,7 +246,8 @@ export function stepper(id, units = false) {
 /** Fixed 3 + 2 grid of decision chips (data-a="<act>:H" ...). Unavailable actions stay in place, disabled,
  *  so positions never move. Surrender is left out entirely when the rules don't offer it.
  *  mark = { right, wrong } after a mistake: the right chip pulses and stays tappable, the others get
- *  aria-disabled (main.js ignores those clicks) and the wrong one a ✗ badge. */
+ *  aria-disabled (main.js ignores those clicks) and the wrong one a ✗ badge.
+ *  good: the right answer just tapped; it gets a ring and a ✓ (gray after a hint) for as long as markHTML's. */
 /** The "Tap <play> to continue" line under the chips after a mistake. It's always rendered (invisible when
  *  there's no mistake), so it never changes the height of the column and the chips stay put. */
 export const contLine = play =>
@@ -244,10 +255,11 @@ export const contLine = play =>
 
 export function actionBtns(act, o, canHit = true, mark = null, good = null) {
   const b = (a, label, ok) => {
-    let cls = a === good ? ' good' : '', attr = ok ? '' : ' disabled'; // good: the right answer just tapped (✓)
+    let cls = '', attr = ok ? '' : ' disabled', cm = '';
+    if (a === good && markLeft()) { cls = last.hinted ? ' good hinted' : ' good'; attr += ` style="${elapsed()}"`; cm = icon(true); }
     if (mark && a === mark.right) cls = ' right';
-    else if (mark && ok) { cls = a === mark.wrong ? ' wrong' : ' dim'; attr = ' aria-disabled="true"'; }
-    return `<button class="chip k${a}${cls}" data-a="${act}:${a}"${attr} title="${label} (${a})"><i>${a}</i>${label}</button>`;
+    else if (mark && ok) { cls = a === mark.wrong ? ' wrong' : ' dim'; attr = ' aria-disabled="true"'; if (a === mark.wrong) cm = icon(false); }
+    return `<button class="chip k${a}${cls}" data-a="${act}:${a}"${attr} title="${label} (${a})"><i>${a}${cm && `<span class="cm">${cm}</span>`}</i>${label}</button>`;
   };
   return `<div class="chips${S.sur ? '' : ' nosur'}${mark ? ' mark' : ''}">${b('H', 'Hit', canHit)}${b('S', 'Stand', true)}${b('D', 'Double', o.canDouble)}` +
     `${b('P', 'Split', o.canSplit)}${S.sur ? b('R', 'Surrender', o.canSurrender) : ''}</div>`;
@@ -256,6 +268,18 @@ export function actionBtns(act, o, canHit = true, mark = null, good = null) {
 /** Button that erases history: a trash can + label; acts after being held (data-hold, see startHold() in main.js,
  *  which swaps the text in the span). */
 export const resetBtn = (act, label) => `<button class="b ghost danger" data-a="${act}" data-hold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg><span>${label}</span></button>`;
+
+/** Wide screens show a side panel beside the table (style.css uses the same query). */
+export const wide = matchMedia('(min-width:1000px) and (min-height:560px)');
+/** The layout of the table and the drill, on every screen: .stage is one big table with the felt and the dock (chips,
+ *  Next hand, questions) along its bottom edge; .rail has the rest (Weakest spots), beside it or under it.
+ *  strip (stats) and mode (the drill's picker) head the side panel, or the table itself where there's no panel.
+ *  An open hint takes the strip's place in the panel, or floats over the top of the table; so does feedback (fbSlot). */
+export const stage = ({ strip, hint = '', mode = '', felt, dock, cls = '', weak }) => {
+  const w = wide.matches;
+  return `<div class="stage">${w ? '' : strip + mode}${felt}<div class="dock${cls}">${dock}</div></div>` +
+    `<div class="rail">${w ? (hint || strip) + mode : hint}${fbSlot}${weak}</div>`;
+};
 
 /** One cell of the stats strip: big value over a small label. Wrap cells in <div class="stats">. */
 export const stat = (label, value, attr = '') => `<div><b${attr}>${value}</b><span>${label}</span></div>`;

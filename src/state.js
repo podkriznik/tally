@@ -29,6 +29,8 @@ export function keyFor(c, up, o, idx) {
   const k = i.pair && o.canSplit ? 'P' + c[0] : (i.soft ? 'S' : 'H') + i.t;
   return `${k}${c.length > 2 ? '*' : ''}|${up}${idx ? '|i' : ''}`;
 }
+/** Stats key of the drill's insurance question. */
+export const INS_KEY = 'INS|11|i';
 export function record(key, ok) {
   const s = ST[key] || (ST[key] = { n: 0, m: 0 });
   s.n++;

@@ -2,9 +2,10 @@
 // Buttons declare their action as data-a="name:arg1:arg2" → A[name](arg1, arg2).
 import './style.css';
 import { S, app, store, saveSettings, STP, BEGINNER } from './state.js';
-import { $, ruleSummary, hideToast, stpTxt, toast, placeFeedback } from './ui/common.js';
+import { $, ruleSummary, hideToast, stpTxt, toast, placeFeedback, markLeft, wide } from './ui/common.js';
 import * as table from './ui/table.js';
 import * as drill from './ui/drill.js';
+import * as spots from './ui/spots.js';
 import * as count from './ui/count.js';
 import * as charts from './ui/charts.js';
 import * as edge from './ui/edge.js';
@@ -34,8 +35,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let shownTab = null;
 function blocks() {
   const seen = {}, m = new Map();
-  // .side (the right column on wide screens) is a wrapper: track its children, not the wrapper
-  for (const el of $('view').querySelectorAll(':scope > :not(.side), :scope > .side > *')) {
+  // .stage, .dock and .rail (stage() in common.js) are wrappers: track what's in them
+  for (const el of $('view').querySelectorAll(':scope > :not(.stage, .rail), .stage > :not(.dock), .dock > *, .rail > *')) {
     // state classes don't change a block's identity (.chips.mark after a mistake is still the chips)
     const cls = el.className.replace(/\b(pop|enter|mark)\b/g, '').replace(/\s+/g, ' ').trim(), n = (seen[cls] = (seen[cls] || 0) + 1);
     m.set(`${el.tagName}.${cls}#${n}`, el);
@@ -113,6 +114,7 @@ function render() {
   const animate = shownTab === app.tab && !calm.matches;
   const before = new Map(), segs = segSpots();
   if (animate) for (const [k, el] of blocks()) before.set(k, el.getBoundingClientRect().top);
+  const listTop = shownTab === app.tab ? $('view').querySelector('.rail .spots')?.scrollTop : 0;
   if (!PAGES[app.tab] && !TABS.some(t => t[0] === app.tab)) app.tab = 'table';
   document.body.dataset.tab = app.tab; // per-tab layout (style.css); set before tabBar() measures the buttons
   tabBar();
@@ -123,7 +125,9 @@ function render() {
   $('prog').classList.toggle('on', app.tab === 'progress');
   $('rulesum').textContent = ruleSummary();
   $('view').innerHTML = PAGES[app.tab] ? PAGES[app.tab]() : TABS.find(t => t[0] === app.tab)[2]();
-  placeFeedback(); // a pending mistake goes under the chips (common.js)
+  const list = listTop && $('view').querySelector('.rail .spots'); // the side panel's own scrolling survives re-renders
+  if (list) list.scrollTop = listTop;
+  placeFeedback(); // pending feedback goes into .fbslot (common.js)
   // The tapped chip was just replaced by the re-render: play the press bounce on its replacement.
   if (bump) {
     $('view').querySelector(`.chip[data-a="${bump}"]`)?.classList.add('bump');
@@ -144,6 +148,9 @@ const DEAL_STEP = 170, DEAL_FLY = 450;
 function dealCards() {
   const v = $('view'), step = DEAL_STEP * S.pace, fly = DEAL_FLY * S.pace;
   const cards = [...v.querySelectorAll('.pc.deal, .pc.flip')].sort((a, b) => (+a.dataset.n || 0) - (+b.dataset.n || 0));
+  // result tags also wait for the ✓ of the last decision, which sits in their place (markHTML)
+  const tags = [...v.querySelectorAll('.tag.pop')], seen = markLeft();
+  if (seen) for (const e of tags) e.style.animationDelay = `${seen}ms`;
   if (!cards.length) return 0;
   let t = 0;
   for (const c of cards) {
@@ -158,7 +165,8 @@ function dealCards() {
     t += step;
   }
   const landed = t - step + fly;
-  for (const e of v.querySelectorAll('.tag.pop, .fb.info.pop')) e.style.animationDelay = `${landed}ms`;
+  for (const e of tags) e.style.animationDelay = `${Math.max(landed, seen)}ms`;
+  for (const e of v.querySelectorAll('.fb.info.pop, .rnd.pop')) e.style.animationDelay = `${landed}ms`;
   // the hint nudge appears once the cards are down (they fly in right past it); delays for tipin, tipnudge
   for (const e of v.querySelectorAll('.tipbub')) e.style.animationDelay = `${landed + 250}ms, ${landed + 850}ms`;
   return landed;
@@ -202,6 +210,7 @@ function tween(delay) {
   }
 }
 app.render = render;
+wide.addEventListener('change', render); // the stats strip moves between the table and the side panel
 
 /** Switch view: fade-through. The current page fades out (sliding a little after a swipe; dir -1 / 1),
  *  is swapped while invisible, so the rebuild and the scroll jump never show, then the new page fades in.
@@ -317,6 +326,7 @@ const A = {
   stp: (id, d) => setStp(id, (STP[id] || 0) + +d),
   ...table.actions,
   ...drill.actions,
+  ...spots.actions,
   ...count.actions,
   ...edge.actions,
   ...settings.actions,
@@ -450,7 +460,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'N') sel = '[data-a$="ins:0"]';
   else if (k === 'Enter' || k === ' ') {
     if (e.target.closest?.('button')) return; // a focused button handles its own Enter/Space
-    sel = 'button.b.primary:not(:disabled), button.start.primary';
+    sel = 'button.b.primary:not(:disabled), button.start.primary, .chip.next';
   }
   const b = sel && $('view').querySelector(sel);
   if (b && !b.disabled && b.ariaDisabled !== 'true') { e.preventDefault(); b.click(); }
