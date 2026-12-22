@@ -3,7 +3,7 @@
 // and insurance, at true counts near each index. The "index plays" setting (S.dev) is for the table only.
 import { info, best, DEV, ACT, INS_IDX, handFor } from '../engine.js';
 import { S, app, ST, INS_KEY, record, keyFor, resetStats, store, logDay } from '../state.js';
-import { pick, mkCard, totalTxt, cardHTML, explain, actionBtns, stat, tone, hintHTML, hintBtn, toast, feedback, markHTML, hideToast, hintUsed, fmt, contLine, stage } from './common.js';
+import { pick, mkCard, totalTxt, cardHTML, explain, actionBtns, stat, tone, hintHTML, hintBtn, toast, feedback, markHTML, hideToast, hintUsed, fmt, sign, contLine, stage, insPanel, INS_ACT } from './common.js';
 import { weakHTML } from './spots.js';
 
 // streak: correct answers in a row (hinted answers don't count either way); best is saved (tally_streak).
@@ -38,7 +38,6 @@ function weighted(list, key) {
   let r = Math.random() * ws.reduce((a, x) => a + x, 0);
   return list.find((x, i) => (r -= ws[i]) <= 0) || list[0];
 }
-
 
 /** Index mode: one index spot (entries sharing a hand, like 15 v 10, are one spot with several indexes)
  *  or the insurance question, with a true count within 2 of one of its indexes. */
@@ -150,15 +149,13 @@ export function render() {
     `<button data-a="setopt:drmode:${v}" class="${S.drmode == v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const felt = `<div class="felt"><div class="duo"><div class="dealer"><div class="lbl">Dealer</div><div class="cards">${cardHTML(s.upCard)}</div></div>
     <div class="you"><div class="lbl">You <b>${totalTxt(s.c)}</b>${markHTML(s)}${hintBtn('drhint', SD.hint, !!SD.fb)}</div><div class="cards">${s.cards.map(cardHTML).join('')}</div></div></div>
-    ${idx ? `<div class="lbl note">True count <b>${s.tc >= 0 ? '+' : ''}${s.tc}</b></div>` : ''}</div>`;
+    ${idx ? `<div class="lbl note">True count <b>${sign(s.tc)}</b></div>` : ''}</div>`;
   // feedback text goes to feedback(); after a mistake the chips show the right play and wait for it
   const miss = SD.fb && !SD.fb.ok;
   let dock;
   if (s.ins) {
-    // after a mistake the right answer turns gold (Enter presses it) and the other one is disabled
-    const b = (v, t) => `<button class="b${miss && v === SD.fb.right ? ' primary' : ''}" data-a="drins:${v}"${miss && v !== SD.fb.right ? ' aria-disabled="true"' : ''}>${t}</button>`;
-    dock = `<div class="panel"><h3>Insurance</h3><p>The dealer shows an ace. Take insurance?</p><div class="btns">${b('1', 'Take insurance')}${b('0', 'No insurance')}</div></div>`;
-    dock += contLine(miss && (SD.fb.right === '1' ? 'Take insurance' : 'No insurance'));
+    const right = miss ? SD.fb.right : null;
+    dock = insPanel('drins', right) + contLine(INS_ACT[right]);
   } else {
     dock = actionBtns('dr', o, true, miss ? SD.fb : null, SD.fb?.ok ? SD.fb.wrong : null); // ✓ on a right answer
     dock += contLine(miss && ACT[SD.fb.right]);

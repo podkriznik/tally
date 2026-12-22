@@ -1,7 +1,7 @@
 // Table tab: play hands from a shoe, keep the count, get feedback.
 import { info, basic, best, ACT, INS_IDX, Shoe, rampBet } from '../engine.js';
 import { S, app, store, STP, record, keyFor, BEGINNER, logDay } from '../state.js';
-import { fmt, sign, cardHTML, backHTML, totalTxt, stepper, explain, actionBtns, stat, tone, hintHTML, hintBtn, fresh, toast, feedback, markHTML, markLeft, hideToast, resultCard, hintUsed, contLine, stage } from './common.js';
+import { fmt, sign, cardHTML, backHTML, totalTxt, stepper, explain, actionBtns, stat, tone, hintHTML, hintBtn, fresh, toast, feedback, markHTML, markLeft, hideToast, resultCard, hintUsed, contLine, stage, insPanel, stpTxt, svg } from './common.js';
 import { weakHTML } from './spots.js';
 
 const T = {
@@ -13,6 +13,7 @@ const T = {
 };
 const vals = h => h.c.map(x => x.v);
 const saveT = () => store.set('tally_table', T.st);
+const units = n => `unit${Math.abs(n) === 1 ? '' : 's'}`;
 // c.n = order the card left the shoe, so the deal animation follows the real dealing order.
 let dealt = 0;
 function draw() { const c = T.shoe.draw(); c.n = ++dealt; return c; }
@@ -36,8 +37,8 @@ function placeBet() {
   T.st.bdec = (T.st.bdec || 0) + 1;
   if (ok) T.st.bok = (T.st.bok || 0) + 1;
   feedback({
-    ok, on: 'bet', what: 'bet', title: `You bet ${bet} unit${bet === 1 ? '' : 's'}`,
-    html: `True count ${fmt(tc)}${nextShuffle() ? ' (new shoe)' : ''}: the 1–${S.spread} ramp bets ${want} unit${want === 1 ? '' : 's'}.`,
+    ok, on: 'bet', what: 'bet', title: `You bet ${bet} ${units(bet)}`,
+    html: `True count ${fmt(tc)}${nextShuffle() ? ' (new shoe)' : ''}: the 1–${S.spread} ramp bets ${want} ${units(want)}.`,
   });
   T.unit = T.lastBet = bet;
   startRound();
@@ -232,7 +233,7 @@ const ICON = {
 };
 function welcome() {
   const opt = (a, icon, title, sub, cls = '') =>
-    `<button class="start${cls}" data-a="${a}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[icon]}</svg></span><span><b>${title}</b><small>${sub}</small></span></button>`;
+    `<button class="start${cls}" data-a="${a}"><span class="si">${svg(ICON[icon], 1.8)}</span><span><b>${title}</b><small>${sub}</small></span></button>`;
   const felt = `<div class="felt welcome">
     <svg class="wmk" viewBox="0 0 24 24" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M7.5 6.5v11M10.5 6.5v11M13.5 6.5v11M16.5 6.5v11" stroke="#fff" stroke-width="1.7"/><path d="M5.5 16L18.5 8" stroke="var(--accent)" stroke-width="1.9"/></g></svg>
     <p class="tag-line">Learn blackjack basic strategy and Hi‑Lo card counting, one hand at a time.</p>
@@ -256,7 +257,7 @@ function betHTML() {
 }
 
 /** The big gold chip that starts a hand (Next hand, Deal), where the decision chips are during play. */
-const nextChip = (act, label) => `<button class="chip next" data-a="${act}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></i>${label}</button>`;
+const nextChip = (act, label) => `<button class="chip next" data-a="${act}"><i>${svg('<path d="M5 12h13M12.5 6l6 6-6 6"/>', 2.8)}</i>${label}</button>`;
 
 /** The round's result: the net in big digits, and why under it (split hands show their own results by the cards). */
 function roundHTML(newRes) {
@@ -265,7 +266,7 @@ function roundHTML(newRes) {
   const why = !one ? `${T.hero.length} hands` : x.sur ? 'Surrendered: half the bet back'
     : x.bj ? (dbj ? 'You both have blackjack' : 'Blackjack') : dbj ? 'Dealer has blackjack'
     : you > 21 ? `You bust with ${you}` : dt > 21 ? `Dealer busts with ${dt}` : `You ${you}, dealer ${dt}`;
-  const big = !net && one && !T.ins ? 'Push' : `${net > 0 ? '+' : net < 0 ? '−' : ''}${Math.abs(net)} <small>unit${Math.abs(net) === 1 ? '' : 's'}</small>`;
+  const big = !net && one && !T.ins ? 'Push' : `${stpTxt(net)} <small>${units(net)}</small>`;
   return `<div class="rnd${newRes ? ' pop' : ''}" role="status"><b${tone.sign(net)}>${big}</b><span>${why}${T.ins ? ' · with insurance' : ''}</span></div>`;
 }
 
@@ -317,7 +318,7 @@ export function render() {
     return `<div class="hand${active ? ' act' : ''}"><div class="lbl"><span>${T.hero.length > 1 ? `<span class="ply">You </span>${i + 1}` : 'You'}</span> <b>${totalTxt(vals(x))}</b>${x.bet > 1 ? ' <span class="tag dbl">doubled</span>' : ''}${mark}${tag}${active ? hintBtn('hint', T.hint, !!T.miss) : ''}</div><div class="cards">${x.c.map(cardHTML).join('')}${stackHTML(x, newRes)}</div></div>`;
   }).join('') + `</div></div>`;
   if (T.others.length) {
-    h += `<div class="seats sm">` + T.others.map((o, i) =>
+    h += `<div class="seats">` + T.others.map((o, i) =>
       `<div class="seat"><div class="lbl"><span>P<span class="ply">layer </span>${i + 1}</span> <b>${totalTxt(vals(o))}</b></div><div class="cards">${o.c.map(cardHTML).join('')}</div></div>`).join('') + `</div>`;
   }
   const felt = h + `</div>`;
@@ -325,7 +326,7 @@ export function render() {
   // what you do next: the dock along the table's bottom edge
   h = '';
   if (T.phase === 'insurance') {
-    h += `<div class="panel"><h3>Insurance</h3><p>The dealer shows an ace. Take insurance?</p><div class="btns"><button class="b" data-a="ins:1">Take insurance</button><button class="b" data-a="ins:0">No insurance</button></div></div>`;
+    h += insPanel('ins');
   } else if (T.phase === 'hero') {
     const x = T.hero[T.hi], o = opts(x);
     h += actionBtns('act', o, !o.aceSplit, T.miss, T.good);
@@ -333,7 +334,7 @@ export function render() {
   } else if (T.phase === 'result') {
     const k = T.ask, n = T.res.net;
     if (k && !k.done) {
-      h += `<div class="fb info${newRes ? ' pop' : ''}">Round ${n > 0 ? 'won' : n < 0 ? 'lost' : 'pushed'}: <b>${sign(n)}</b> unit${Math.abs(n) === 1 ? '' : 's'}${T.ins ? ' (incl. insurance)' : ''}.</div>`;
+      h += `<div class="fb${newRes ? ' pop' : ''}">Round ${n > 0 ? 'won' : n < 0 ? 'lost' : 'pushed'}: <b>${sign(n)}</b> ${units(n)}${T.ins ? ' (incl. insurance)' : ''}.</div>`;
       h += `<div class="panel"><h3>Count check</h3><p>What is the running count now?</p>${stepper('rc')}<div class="btns"><button class="b primary" data-a="asksub">Check</button><button class="b ghost" data-a="askskip">Skip</button></div></div>`;
     } else {
       if (k) {
