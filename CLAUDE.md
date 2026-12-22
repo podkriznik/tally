@@ -40,7 +40,8 @@ src/ui/drill.js    Strategy drill, weighted toward missed situations. Two modes 
 src/ui/count.js    Deck countdown (options are segmented pickers, data-a="cdopt:<key>:<value>") + true count drill.
                    The '?' in the countdown's header (cdhelp) opens how it works.
 src/ui/charts.js   "Strategy" tab (key 'charts'): strategy chart for the current rules + index table. Tapping a
-                   cell (data-a="chcell:<row>:<up>") lights its row/column and shows a one-line reason
+                   cell (data-a="chcell:<row>:<up>") keeps it at full color, dims its row/column a little and the
+                   rest more (the hint dims the rest of its row the same way), and shows a one-line reason
                    from why() (rule-based text, no made-up odds) plus the index rule for that spot.
 src/ui/guide.js    "How to play" page (not a tab, like settings): rules, terms, basic strategy, Hi-Lo, using Tally.
                    Opened from the table's welcome screen (idle state, welcome() in table.js) and Settings.
