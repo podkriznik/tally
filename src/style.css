@@ -368,7 +368,7 @@ table.ch{border-collapse:separate;border-spacing:2px;font-size:13px;font-variant
 /* fixed layout: label column set here, the 10 upcard columns share the rest equally */
 table.ch tr:first-child th:first-child{width:3em}
 table.ch.hint{min-width:0}
-/* strategy chart: row labels stay put while a wide table scrolls sideways on phones; tapping a cell
+/* strategy chart: row labels stay put if the table ever has to scroll sideways; tapping a cell
    lights its row and column (the rest dims) and shows the reason under the table */
 table.ch th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
 table.ch td[data-a]{cursor:pointer;transition:opacity .2s}
@@ -415,6 +415,14 @@ table.ch th{color:var(--muted);font-weight:600;padding:3px 4px;text-align:center
 table.ch td{text-align:center;padding:5px 0;border-radius:5px;font-weight:600;color:#fff}
 table.ch th.on{color:var(--ink)}
 table.ch td.on{box-shadow:inset 0 0 0 2px var(--ink)}
+/* phones: all ten dealer columns fit without sideways scrolling; narrower cells are taller to stay easy to tap */
+@media (max-width:640px){
+  .tw:has(>table.ch){margin-inline:-8px}
+  table.ch{min-width:0}
+  table.ch:not(.hint) tr:first-child th:first-child{width:2.7em}
+  table.ch:not(.hint) th{padding-inline:0}
+  table.ch:not(.hint) td{padding-block:7px}
+}
 td.cH{background:var(--cH)}td.cS{background:var(--cS)}td.cD{background:var(--cD)}td.cP{background:var(--cP)}td.cR{background:var(--cR)}
 table.list{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 table.list td,table.list th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
