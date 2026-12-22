@@ -8,6 +8,7 @@
   --surface:light-dark(#ffffff,#1b1822);
   --surface2:light-dark(#ecebf2,#26222f); --surface2h:light-dark(#e1dfea,#302b3a);
   --seg:light-dark(#e8e6ef,#221f2a); --segOn:light-dark(#ffffff,#3b3646);
+  --tabOn:light-dark(#4f2d84,#f0b429); /* selected tab's icon and label: purple on light, gold on dark (purple is unreadable there) */
   --line:light-dark(#e3e1ea,#2c2835);
   --ink:light-dark(#1c1a22,#f0eef4);
   --muted:light-dark(#6c6878,#a29dac);
@@ -18,6 +19,7 @@
   /* glass material (iOS "Liquid Glass" style), used by .glass and the phone tab bar: translucent fill,
      strong blur + saturation, a bright top edge, a faint light rim and a soft gloss on the upper half */
   --glass:light-dark(rgba(250,249,253,.5),rgba(38,34,46,.5));
+  --glassOn:light-dark(rgba(255,255,255,.78),rgba(255,255,255,.13)); /* selected tab's pill: the same glass, less see-through */
   --glassHi:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.24));
   --glassRim:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.1));
   --glassGloss:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.07));
@@ -67,13 +69,13 @@ nav button:hover,.seg button:hover{color:var(--ink)}
 .seg{position:relative}
 .seg button{position:relative;z-index:1}
 .seg .ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:8px;background:var(--segOn);box-shadow:0 1px 2px rgba(0,0,0,.1);pointer-events:none}
-/* The selected tab is a brand-purple pill (gold stays reserved for primary actions). It's one element,
+/* The selected tab has a colored icon + label (--tabOn) on a neutral pill. The pill is one element,
    .ind, that main.js sizes and moves under the selected button, so it glides from tab to tab. */
 nav{position:relative}
 nav button{position:relative;z-index:1}
 nav button .ti{display:none} /* icons only on phones (see the phone block) */
-nav button.on,nav button.on:hover{background:none;color:#fff;box-shadow:none}
-nav .ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:8px;background:var(--brand);pointer-events:none;
+nav button.on,nav button.on:hover{background:none;color:var(--tabOn);box-shadow:none}
+nav .ind{position:absolute;top:3px;bottom:3px;left:0;border-radius:8px;background:var(--segOn);box-shadow:0 1px 2px rgba(0,0,0,.1);pointer-events:none;
   transition:transform .32s cubic-bezier(.3,.8,.3,1),width .32s cubic-bezier(.3,.8,.3,1),opacity .2s}
 nav .ind.off{opacity:0}
 nav:not([data-ready="1"]) .ind{transition:none}
@@ -83,7 +85,7 @@ nav:not([data-ready="1"]) .ind{transition:none}
   -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
   box-shadow:inset 0 1px 0 var(--glassHi),inset 0 0 0 1px var(--glassRim),var(--glassShadow)}
 /* phones: the tab bar floats at the bottom within thumb reach, as a glass capsule; the selected tab is a
-   brighter glass pill inside it. Content scrolling behind it shows through, blurred. */
+   less transparent glass pill inside it. Content scrolling behind it shows through, blurred. */
 @media (max-width:640px){
   nav{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);margin:0;z-index:6;padding:5px;border-radius:999px;
     background-color:var(--glass);background-image:linear-gradient(180deg,var(--glassGloss),transparent 55%);
@@ -91,8 +93,8 @@ nav:not([data-ready="1"]) .ind{transition:none}
     box-shadow:inset 0 1px 0 var(--glassHi),inset 0 0 0 1px var(--glassRim)} /* no drop shadow under the tab bar */
   nav button{padding:7px 4px 6px;font-size:11.5px;border-radius:999px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
   nav button .ti{display:block;width:21px;height:21px}
-  nav .ind{top:5px;bottom:5px;border-radius:999px;background:color-mix(in srgb,var(--brand) 90%,transparent);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
+  nav .ind{top:5px;bottom:5px;border-radius:999px;background:var(--glassOn);
+    box-shadow:inset 0 1px 0 var(--glassHi),0 1px 3px rgba(24,12,48,.1)}
   /* room to scroll the last item clear of the tab bar (~60px incl. its offset) and, in Safari, the
      floating search bar below it that the page also scrolls behind (~80px) */
   main#view{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 170px)} /* #view: must beat the later base main{padding:…} */
