@@ -2,7 +2,7 @@
 // Buttons declare their action as data-a="name:arg1:arg2" → A[name](arg1, arg2).
 import './style.css';
 import { S, app, store, saveSettings, STP, BEGINNER } from './state.js';
-import { $, ruleSummary, hideToast, stpTxt, toast, placeFeedback, markLeft, wide } from './ui/common.js';
+import { $, ruleSummary, hideToast, stpTxt, toast, placeFeedback, markLeft, wide, svg } from './ui/common.js';
 import * as table from './ui/table.js';
 import * as drill from './ui/drill.js';
 import * as spots from './ui/spots.js';
@@ -70,7 +70,7 @@ function tabBar(tab = app.tab) {
   const nav = $('tabs');
   if (!nav.firstChild) {
     nav.innerHTML = '<span class="ind" aria-hidden="true"></span>' + TABS.map(([k, t]) =>
-      `<button data-a="tab:${k}"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICON[k]}</svg><span>${t}</span></button>`).join('');
+      `<button data-a="tab:${k}">${svg(TAB_ICON[k], 1.9, 'ti')}<span>${t}</span></button>`).join('');
     nav.dataset.ready = '';
   }
   let on = null;
@@ -119,7 +119,7 @@ function render() {
   document.body.dataset.tab = app.tab; // per-tab layout (style.css); set before tabBar() measures the buttons
   tabBar();
   const g = $('gear');
-  g.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${set ? CLOSE : GEAR}</svg>`;
+  g.innerHTML = svg(set ? CLOSE : GEAR);
   g.title = g.ariaLabel = set ? 'Close settings' : 'Settings';
   g.classList.toggle('on', set);
   $('prog').classList.toggle('on', app.tab === 'progress');
@@ -166,7 +166,7 @@ function dealCards() {
   }
   const landed = t - step + fly;
   for (const e of tags) e.style.animationDelay = `${Math.max(landed, seen)}ms`;
-  for (const e of v.querySelectorAll('.fb.info.pop, .rnd.pop')) e.style.animationDelay = `${landed}ms`;
+  for (const e of v.querySelectorAll('.fb.pop, .rnd.pop')) e.style.animationDelay = `${landed}ms`;
   // the hint nudge appears once the cards are down (they fly in right past it); delays for tipin, tipnudge
   for (const e of v.querySelectorAll('.tipbub')) e.style.animationDelay = `${landed + 250}ms, ${landed + 850}ms`;
   return landed;

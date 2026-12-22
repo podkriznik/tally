@@ -9,6 +9,9 @@ export const sign = x => (x >= 0 ? '+' : '') + x;
 export const upName = u => (u === 11 ? 'A' : String(u));
 export const rnd = n => (Math.random() * n) | 0;
 export const pick = a => a[rnd(a.length)];
+/** A line icon (24×24 paths) in the text color; w: line width, cls: a class for the svg. */
+export const svg = (paths, w = 2, cls = '') =>
+  `<svg${cls && ` class="${cls}"`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
 /** Random card object for a value (10 picks a random face). */
 export function mkCard(v) {
@@ -85,11 +88,11 @@ const moreHTML = fb => (!fb.ok && fb.more ? `<details class="more"><summary>Why?
 
 const UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
-/** Round "?" button for the label row of your hand on the felt; toggles the hint panel. Until you've opened
+/** Round "?" button in the felt's corner; toggles the hint panel. Until you've opened
  *  a hint once (tally_tip), a small "Not sure?" bubble sits next to it (once the cards are down, see dealCards). */
 export const hintBtn = (act, open, off = false) =>
   (store.get('tally_tip', 0) ? '' : `<span class="tipbub${off ? ' off' : ''}" aria-hidden="true">Not sure?</span>`) + (off
-    // answered: the button (and the nudge) go invisible but keep their space, so the felt doesn't change height
+    // answered: the button (and the nudge) go invisible
     ? '<button class="qbtn off" disabled tabindex="-1" aria-hidden="true">?</button>'
     : `<button class="qbtn${open ? ' on' : ''}" data-a="${act}" aria-label="${open ? 'Hide hint' : 'Hint'}" aria-pressed="${open}" title="Hint">?</button>`);
 /** The hint has been used: stop showing the nudge. */
@@ -118,23 +121,19 @@ export function fresh(o) {
 /** ' pop' the first time feedback object o is rendered (append to a class list). */
 export const pop = o => (fresh(o) ? ' pop' : '');
 
-/** Banner under the tab bar (#toast lives in the header, outside #view, so re-renders don't touch it), for
- *  messages, and for mistakes when S.fbin is off. ok: fades out on its own (with a draining progress line);
- *  otherwise it stays until the next action or ✕ (main.js hides it on every click).
- *  fb = { ok, title, html, hinted }: title is the bold first line, html the explanation under it. */
-let toastT;
 const TICK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', CROSS = '<path d="M7 7l10 10M17 7L7 17"/>';
-const icon = ok => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ok ? TICK : CROSS}</svg>`;
-const badge = ok => `<span class="ti">${icon(ok)}</span>`;
+const icon = ok => svg(ok ? TICK : CROSS, 3);
+/** Inside of a toast or result card: badge, title, details. Takes a feedback() object, or a resultCard one. */
+const cardBody = fb => `<span class="ti">${icon(fb.ok)}</span><div class="tx"><div class="tt">${fb.title}` +
+  `${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div>`;
 /** In-page result (count checks, count drill, true count drill), styled like the toast: badge, title, details.
  *  o = { ok, title, html }; pops in the first time o renders. */
-export const resultCard = o =>
-  `<div class="result ${o.ok ? 'ok' : 'bad'}${pop(o)}">${badge(o.ok)}<div class="tx"><div class="tt">${o.title}</div><div class="tb">${o.html}</div></div></div>`;
+export const resultCard = o => `<div class="result ${o.ok ? 'ok' : 'bad'}${pop(o)}">${cardBody(o)}</div>`;
 /** Feedback for a decision (table, insurance, bet, drill): fb = { ok, title, html, more, hinted, on, idx, what }.
  *  A right answer has no text, only marks for MARK ms: a ✓ by your hand (markHTML) and on the chip (actionBtns).
  *  A mistake keeps its ✗ and an explanation until the next action: a card (placeFeedback) with S.fbin, else the banner.
  *  on: what the mark belongs to (the hand's object); idx: the count changed the play; what: 'bet', 'insurance'. */
-export const MARK = 1100;
+const MARK = 1100;
 let last = null, inline = null;
 export function feedback(fb) {
   hideToast();
@@ -155,13 +154,16 @@ export function markHTML(o) {
   return `<span class="verdict-at"><span class="verdict ${ok ? (hinted ? 'hinted' : 'ok') : 'bad'}" role="status" aria-label="${say}" style="${elapsed()}">` +
     `${ok && hinted ? '' : icon(ok)}${text ? `<span>${text}</span>` : ''}</span></span>`;
 }
+let toastT;
+/** Banner under the tab bar (#toast lives in the header, outside #view, so re-renders don't touch it), for
+ *  messages, and for mistakes when S.fbin is off. ok: fades out on its own (with a draining progress line);
+ *  otherwise it stays until the next action or ✕ (main.js hides it on every click).
+ *  fb = { ok, title, html, hinted }: title is the bold first line, html the explanation under it. */
 export function toast(fb) {
   const el = $('toast');
   clearTimeout(toastT);
   el.className = 'toast ' + (fb.ok ? 'ok' : 'bad');
-  el.innerHTML = badge(fb.ok) +
-    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div>` +
-    `<button data-a="toastx" aria-label="Dismiss">✕</button>`;
+  el.innerHTML = cardBody(fb) + '<button data-a="toastx" aria-label="Dismiss">✕</button>';
   el.hidden = false;
   void el.offsetWidth; // restart the slide-in when one toast replaces another
   el.classList.add('in');
@@ -178,14 +180,13 @@ export function hideToast() {
 /** After each render (main.js): put a pending mistake into the view's .fbslot, a spot without height over the top
  *  of the table (or of the side panel on wide screens), so the card floats and nothing moves. A re-render rebuilds
  *  the card without replaying its entrance. A view without a slot gets the banner. */
-export const fbSlot = '<div class="fbslot"></div>';
+const fbSlot = '<div class="fbslot"></div>';
 export function placeFeedback() {
   if (!inline) return;
   const slot = $('view').querySelector('.fbslot');
   if (!slot) { toast(inline); inline = null; return; }
   const fb = inline, first = fresh(fb);
-  slot.innerHTML = `<div class="result bad${first ? ' pop' : ''}" role="status">${badge(false)}` +
-    `<div class="tx"><div class="tt">${fb.title}${fb.hinted ? '<span class="tag hint">hint · not scored</span>' : ''}</div><div class="tb">${fb.html}${moreHTML(fb)}</div></div></div>`;
+  slot.innerHTML = `<div class="result bad${first ? ' pop' : ''}" role="status">${cardBody(fb)}</div>`;
   if (first) revealCard(slot.firstChild);
   // opening "Why?" makes the card taller: scroll it into view if it now runs off the screen
   slot.querySelector('details')?.addEventListener('toggle', e => { if (e.target.open) revealCard(slot.firstChild); });
@@ -243,16 +244,16 @@ export function stepper(id, units = false) {
     `<button class="s1" data-a="stp:${id}:1" aria-label="plus 1">+</button><button class="s5" data-a="stp:${id}:5" aria-label="plus 5">+5</button></div>`;
 }
 
-/** Fixed 3 + 2 grid of decision chips (data-a="<act>:H" ...). Unavailable actions stay in place, disabled,
- *  so positions never move. Surrender is left out entirely when the rules don't offer it.
- *  mark = { right, wrong } after a mistake: the right chip pulses and stays tappable, the others get
- *  aria-disabled (main.js ignores those clicks) and the wrong one a ✗ badge.
- *  good: the right answer just tapped; it gets a ring and a ✓ (gray after a hint) for as long as markHTML's. */
 /** The "Tap <play> to continue" line under the chips after a mistake. It's always rendered (invisible when
  *  there's no mistake), so it never changes the height of the column and the chips stay put. */
 export const contLine = play =>
   `<p class="muted center"${play ? '' : ' aria-hidden="true" style="visibility:hidden"'}>${play ? `Tap <b>${play}</b> to continue` : '&nbsp;'}</p>`;
 
+/** Fixed 3 + 2 grid of decision chips (data-a="<act>:H" ...). Unavailable actions stay in place, disabled,
+ *  so positions never move. Surrender is left out entirely when the rules don't offer it.
+ *  mark = { right, wrong } after a mistake: the right chip pulses and stays tappable, the others get
+ *  aria-disabled (main.js ignores those clicks) and the wrong one a ✗ badge.
+ *  good: the right answer just tapped; it gets a ring and a ✓ (gray after a hint) for as long as markHTML's. */
 export function actionBtns(act, o, canHit = true, mark = null, good = null) {
   const b = (a, label, ok) => {
     let cls = '', attr = ok ? '' : ' disabled', cm = '';
@@ -265,9 +266,17 @@ export function actionBtns(act, o, canHit = true, mark = null, good = null) {
     `${b('P', 'Split', o.canSplit)}${S.sur ? b('R', 'Surrender', o.canSurrender) : ''}</div>`;
 }
 
+export const INS_ACT = { 1: 'Take insurance', 0: 'No insurance' };
+/** The insurance question. right: '1' (take) or '0' (decline) after a mistake: that button turns gold (Enter presses
+ *  it) and the other one is disabled. */
+export function insPanel(act, right = null) {
+  const b = v => `<button class="b${v === right ? ' primary' : ''}" data-a="${act}:${v}"${right && v !== right ? ' aria-disabled="true"' : ''}>${INS_ACT[v]}</button>`;
+  return `<div class="panel"><h3>Insurance</h3><p>The dealer shows an ace. Take insurance?</p><div class="btns">${b('1')}${b('0')}</div></div>`;
+}
+
 /** Button that erases history: a trash can + label; acts after being held (data-hold, see startHold() in main.js,
  *  which swaps the text in the span). */
-export const resetBtn = (act, label) => `<button class="b ghost danger" data-a="${act}" data-hold><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/></svg><span>${label}</span></button>`;
+export const resetBtn = (act, label) => `<button class="b ghost danger" data-a="${act}" data-hold>${svg('<path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5"/>')}<span>${label}</span></button>`;
 
 /** Wide screens show a side panel beside the table (style.css uses the same query). */
 export const wide = matchMedia('(min-width:1000px) and (min-height:560px)');

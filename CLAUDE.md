@@ -25,7 +25,7 @@ src/engine.js      Pure logic, no DOM: card values, Hi-Lo tags, basic strategy, 
                    The only file with tests.
 src/state.js       Settings S, per-situation stats ST, localStorage wrapper `store`, app.render hook, STP (stepper values).
 src/main.js        Tab bar, gear button (opens/closes the 'settings' view), render(), delegated click/change/keydown handlers.
-src/ui/common.js   View helpers (cardHTML, stepper, explain, hintHTML, ruleSummary, ...).
+src/ui/common.js   View helpers (cardHTML, stepper, explain, hintHTML, insPanel, svg for icons, ruleSummary, ...).
                    Hints (table + drill) show the hand's basic-strategy row and index rules, never the
                    count-based answer; a hinted decision isn't scored and is recorded as a miss. An open
                    hint floats over the top of the table (in the side panel it replaces the strip) and closes when
