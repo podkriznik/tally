@@ -101,48 +101,21 @@ nav:not([data-ready="1"]) .ind{transition:none}
   main#view{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 170px)} /* #view: must beat the later base main{padding:…} */
 }
 main{max-width:760px;margin:0 auto;padding:6px 16px 24px;display:flex;flex-direction:column;gap:12px}
-/* .side groups what follows the felt (Table, Drill). It's invisible to layout by default... */
-.side{display:contents}
-/* ...and on wide screens it becomes the right column: felt left, chips / feedback / panels right.
-   The tab bar sits in the header row, centered between the logo and the buttons, as wide as its labels.
-   The header is this wide on every tab, so it doesn't resize when you switch; only the
-   Table and Drill content (and their toast) go wide. */
+/* The tab bar sits in the header row, centered between the logo and the buttons, as wide as its labels.
+   The header is this wide on every tab, so it doesn't resize when you switch. */
 @media (min-width:1000px){
   .top{max-width:1100px}
   .top small{display:none} /* the tabs take its place */
   header>nav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;width:max-content;max-width:none;margin:0 auto}
   header>nav button{padding-inline:18px}
-  body:is([data-tab=table],[data-tab=drill]) main{max-width:1100px}
-  body:is([data-tab=table],[data-tab=drill]) #toast{max-width:1068px}
-  body:is([data-tab=table],[data-tab=drill]) main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px 22px;align-items:start}
-  body:is([data-tab=table],[data-tab=drill]) main>*{grid-column:1/-1}
-  body:is([data-tab=table],[data-tab=drill]) main>.felt{grid-column:1} /* not sticky: it would ride over the full-width panels below */
-  body:is([data-tab=table],[data-tab=drill]) main>.side{grid-column:2;display:flex;flex-direction:column;gap:12px;align-self:center} /* centered against the felt */
-  body:is([data-tab=table],[data-tab=drill]) main>.felt .pc:not(.seats .pc){width:62px;height:88px}
-  body:is([data-tab=table],[data-tab=drill]) main>.felt .pc:not(.seats .pc) b{font-size:22px}
-  body:is([data-tab=table],[data-tab=drill]) main>.felt .cards:not(.seats .cards){min-height:88px}
 }
-/* Phone in landscape (wide but short): the same felt | chips columns, plus a compact header, stats strip,
-   cards and chips so a hand and its decision fit on one screen. Content keeps clear of the notch. */
+/* Phone in landscape (wide but short): a compact header; content keeps clear of the notch */
 @media (orientation:landscape) and (max-height:520px) and (min-width:600px){
   header{padding-bottom:6px}
   .top{padding-top:6px;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
   nav{margin-top:6px}
   nav button{padding:5px 8px}
   main#view{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
-  .stats{padding:5px 4px}
-  .stats b{font-size:15px}
-  body:is([data-tab=table],[data-tab=drill]) main{max-width:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr);gap:10px 18px;align-items:start}
-  body:is([data-tab=table],[data-tab=drill]) main>*{grid-column:1/-1}
-  body:is([data-tab=table],[data-tab=drill]) main>.felt{grid-column:1;padding:10px 14px;gap:8px}
-  body:is([data-tab=table],[data-tab=drill]) main>.side{grid-column:2;display:flex;flex-direction:column;gap:10px;align-self:center}
-  body:is([data-tab=table],[data-tab=drill]) .felt .pc{width:40px;height:56px;padding:3px 5px}
-  body:is([data-tab=table],[data-tab=drill]) .felt .pc b{font-size:15px}
-  body:is([data-tab=table],[data-tab=drill]) .felt .cards{min-height:56px}
-  body:is([data-tab=table],[data-tab=drill]) .felt .lbl+.cards{margin-top:3px}
-  body:is([data-tab=table],[data-tab=drill]) .felt .hand{padding:4px}
-  .chip i{width:54px;height:54px;font-size:18px}
-  .chips{gap:8px 4px}
 }
 h2{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.015em;margin:0;text-wrap:balance}
 h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin:0}
@@ -173,49 +146,23 @@ p{margin:0}
   white-space:nowrap;animation:tipin .4s ease-out .8s backwards, tipnudge 2.4s ease-in-out 1.4s infinite}
 .tipbub+.qbtn{margin-left:0}
 .qbtn.off,.tipbub.off{visibility:hidden;animation:none} /* answered: hidden but still taking their space */
+@keyframes qpulse{0%,60%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}75%{box-shadow:0 0 0 5px rgba(255,255,255,.3)}}
 @keyframes tipin{from{opacity:0;transform:translateX(6px)}}
 @keyframes tipnudge{0%,80%,100%{transform:none}88%{transform:translateX(-3px)}94%{transform:translateX(1px)}}
-@media (prefers-reduced-motion:reduce){.tipbub{animation:none}}
+@media (prefers-reduced-motion:reduce){.tipbub,.tipbub+.qbtn{animation:none!important}}
 .qbtn.on{background:#fff;color:var(--feltB)}
 .pc{width:52px;height:74px;border-radius:8px;background:#fdfcf9;color:#1a1a1a;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;box-shadow:0 1px 1px rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.18);font-variant-numeric:tabular-nums}
-.pc b{font-size:19px;line-height:1}
-.pc i{font-style:normal;font-size:22px;align-self:flex-end;line-height:1}
+.pc b{font-size:19px;line-height:1;align-self:flex-start;display:flex;flex-direction:column;align-items:center;letter-spacing:-.04em}
+/* a card is its corner index, the suit right under the rank, so nothing is hidden when cards overlap */
+.pc b::after{content:attr(data-s);font-size:1.12em;font-weight:400;line-height:1;margin-top:.02em;letter-spacing:0}
 .pc.red{color:#c42a20}
 .pc.back{background:var(--cardBack);border:3px solid #fdfcf9;box-shadow:inset 0 0 0 1.5px #d9a62a,0 1px 1px rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.18)}
-.sm .pc{width:38px;height:54px;padding:3px 4px;border-radius:6px}.sm .pc b{font-size:14px}.sm .pc i{font-size:15px}
+.sm .pc{width:38px;height:54px;padding:3px 4px;border-radius:6px}.sm .pc b{font-size:14px}
 .sm .cards{min-height:54px;gap:4px}
-.big .pc{width:104px;height:148px;padding:10px 12px;border-radius:13px}.big .pc b{font-size:40px}.big .pc i{font-size:48px}
+.big .pc{width:104px;height:148px;padding:10px 12px;border-radius:13px}.big .pc b{font-size:40px}
 .big .cards{justify-content:center;min-height:148px;padding:10px 0 14px}
-.seats{display:flex;gap:14px;flex-wrap:wrap}
+.seats{display:flex}
 .seat{display:flex;flex-direction:column}
-.hands{display:flex;gap:16px;flex-wrap:wrap}
-.hand{display:flex;flex-direction:column;padding:6px;border-radius:12px;border:2px solid transparent}
-.hand.act{border-color:var(--accent)}
-/* felt top row: the dealer on the left, your hand beside it (stacked, the felt was twice as tall).
-   Your side is a container, so the hint nudge can drop out where it doesn't fit (narrow phones). */
-.duo{display:flex;gap:24px;align-items:flex-start}
-.duo>.dealer{flex:none}
-.duo>.hands{flex:1;min-width:0;container:hands/inline-size}
-.duo>.you{flex:1;min-width:0;container:you/inline-size}
-.duo>.dealer:has(+.hands){padding-top:8px} /* level with the labels inside the hand boxes (border + padding) */
-.duo .hands>.hand:only-child{flex:1} /* one hand: its box fills your side, so the "?" sits at the felt's right edge */
-/* after a split your hands need the full width: back to the dealer above them (side by side they'd stack up) */
-.duo:has(.hand+.hand){flex-direction:column;gap:12px}
-.duo:has(.hand+.hand)>.hands{width:100%}
-.duo:has(.hand+.hand)>.dealer{padding-top:0}
-.duo .lbl{white-space:nowrap}
-/* the nudge needs "You soft 17" + "Not sure?" + "?" (~190px; the table's hand box adds 16px of border + padding) */
-@container hands (max-width:205px){.tipbub{display:none}.tipbub+.qbtn{margin-left:auto}}
-@container you (max-width:189px){.tipbub{display:none}.tipbub+.qbtn{margin-left:auto}}
-/* 3+ cards in a hand fan out, each leaving the rank in its corner visible, so a long hand (the dealer drawing
-   at the end) stays on one line. On phones the dealer's hole card also tucks under the upcard, for your side's room. */
-.duo .cards:has(>.pc~.pc~.pc)>.pc+.pc{margin-left:-20px}
-.duo .cards:has(>.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:-30px}
-@media (max-width:640px){
-  .felt:has(>.duo){gap:10px}
-  .duo .dealer .cards>.pc+.pc{margin-left:-20px}
-  .duo .dealer .cards:has(>.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:-30px}
-}
 /* bet stack at the end of the hand's card row, bottom-aligned: small purple chips with gold edge spots, stacked upward */
 .stack{position:relative;align-self:flex-end;flex:none;width:22px;height:22px;margin:0 0 2px 6px;pointer-events:none}
 .mini{--k:var(--brand);--spot:var(--accent);position:absolute;right:0;bottom:calc(var(--i) * 4px);width:22px;height:22px;border-radius:50%;
@@ -226,7 +173,7 @@ p{margin:0}
 .tag.win{background:#1f7a45}.tag.lose{background:#9a2f27}.tag.push{background:#5c5c63}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 button.b{font:inherit;font-weight:600;padding:12px 16px;border-radius:12px;border:0;background:var(--surface2);color:var(--ink);cursor:pointer;min-width:84px;flex:1 1 auto;white-space:nowrap;transition:background .15s,transform .1s}
-button.b:hover{background:var(--surface2h)}
+@media (hover:hover){button.b:hover{background:var(--surface2h)}}
 button.b:active{transform:scale(.98)}
 button.b.primary{background:var(--accent);color:var(--onAccent)}
 button.b.primary:hover{filter:brightness(1.05)}
@@ -260,11 +207,11 @@ p.small{font-size:13px;line-height:1.4;max-width:46ch;margin-inline:auto;text-wr
 .panel.guide .pill{min-width:84px;text-align:center;margin-right:6px}
 /* secondary button: outlined, so it still reads as tappable next to the gold primary */
 button.b.ghost{background:none;flex:0 0 auto;min-width:0;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-button.b.ghost:hover{background:var(--surface2)}
+@media (hover:hover){button.b.ghost:hover{background:var(--surface2)}} /* mouse only: on phones a hover color would stay after a tap */
 /* destructive (reset stats): red outline; data-hold fills it while it's held (main.js), and it acts once full.
    touch-action / user-select: a long press must not scroll, select text or open the callout */
 button.b.danger{color:var(--bad);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 45%,transparent)}
-button.b.danger:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+@media (hover:hover){button.b.danger:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}}
 button.b[data-hold]{display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button.b[data-hold]::before{content:"";position:absolute;inset:0;background:var(--bad);opacity:.28;transform:scaleX(0);transform-origin:left;pointer-events:none;transition:transform .2s ease-out}
 button.b[data-hold].holding{transform:none}
@@ -303,8 +250,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* after a drill mistake: the right chip pulses, the wrong one gets a ✗ badge, the rest fade */
 .chips.mark .chip.dim{opacity:.3;cursor:default}
 .chips.mark .chip.wrong{cursor:default;color:var(--muted)}
-.chip.good i::before{content:"✓";position:absolute;top:-5px;right:-5px;width:22px;height:22px;border-radius:50%;background:var(--good);color:#fff;font-size:12px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg);animation:pop .2s ease-out backwards}
-.chips.mark .chip.wrong i::before{content:"✗";position:absolute;top:-5px;right:-5px;width:22px;height:22px;border-radius:50%;background:var(--bad);color:#fff;font-size:12px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg);animation:pop .2s ease-out .15s backwards}
+.chips.mark .chip.wrong.bump i{animation:shake .36s ease-in-out}
+/* the right answer just tapped: a ring and a ✓ that fade by themselves, like .verdict */
+.chip.good{--ok:var(--good)}
+.chip.good.hinted{--ok:var(--muted)} /* not scored */
+/* the ✓ / ✗ on a chip: the same icon and circle as .verdict by the hand */
+.chip .cm{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--onMark);box-shadow:0 0 0 2px var(--bg)}
+.chip .cm svg{width:14px;height:14px;stroke-width:3.5}
+.chip.good .cm{background:var(--ok);animation:mark 1.1s linear var(--el,0ms) both}
+.chip.good i{animation:okring 1.1s linear var(--el,0ms) both}
+.chip.good.bump i{animation:bump .4s cubic-bezier(.3,1.6,.5,1),okring 1.1s linear var(--el,0ms) both}
+@keyframes okring{0%,75%{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ok)}100%{box-shadow:0 0 0 3px transparent,0 0 0 6px transparent}}
+.chip.wrong .cm{background:var(--bad);animation:pop .18s ease-out}
 /* the pulsing chip doesn't also grow on hover (its ring would reach the felt); chips paint above the felt either way */
 .chips{position:relative;z-index:1}
 .chip.right:hover i{filter:brightness(1.1)}
@@ -333,18 +290,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .result{--tc:var(--good);display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--surface);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 35%,var(--line))}
 .result.bad{--tc:var(--bad)}
-/* mistake card under the chips (placeFeedback in common.js): .fbslot takes no space (the negative margin
-   cancels the flex gap), so the card floats over whatever is below and nothing moves */
-/* z-index 6 beats the sticky header's 5, so on phones the card also floats over the tab bar (inside the header) */
-.fbslot{position:relative;z-index:6;height:0;margin-top:-12px}
-.fbslot .result{position:absolute;top:12px;left:0;right:0;overflow:hidden;
+/* decision feedback (placeFeedback in common.js): .fbslot takes no space, the card floats over what's below */
+.fbslot{height:0}
+.fbslot .result{position:absolute;top:0;left:0;right:0;overflow:hidden;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 35%,var(--line)),0 12px 32px rgba(30,12,60,.22);transition:opacity .25s}
-/* a correct answer: taps go through it (it may sit over Next hand), and it drains like the toast; --el is the
-   time already shown (negative), so a re-render doesn't restart the line */
-.fbslot .result.ok{pointer-events:none}
-.fbslot .result.ok::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--tc);transform-origin:left;animation:drain 2s linear var(--el,0ms) forwards}
-.fbslot .result.out{opacity:0}
 .result .tag.hint{background:var(--surface2);color:var(--muted);font-size:11px;font-weight:600;padding:1px 7px}
+/* ✓ / ✗ of your last decision, right after the hand's total (markHTML in common.js). .verdict-at has no width and
+   cancels the label's gap, so the label stays centered. A ✓ fades after about a second, a ✗ stays */
+.verdict-at{position:relative;width:0;height:20px;margin-left:-8px;align-self:center;z-index:2}
+.verdict{position:absolute;left:8px;top:0;display:flex;align-items:center;gap:3px;height:20px;min-width:20px;padding:0 3px;border-radius:99px;background:var(--good);color:var(--onMark);font-size:12px;font-weight:700;line-height:20px;white-space:nowrap;
+  animation:pop .18s ease-out,mark 1.1s linear var(--el,0ms) both}
+.verdict>span{padding-right:4px}
+.verdict svg{flex:none;width:14px;height:14px;stroke-width:3.5}
+.verdict.hinted{background:var(--surface2h);color:var(--ink);font-weight:600}.verdict.hinted>span{padding-left:4px}
+.verdict.bad{background:var(--bad);animation:pop .18s ease-out}
+@keyframes mark{0%,75%{opacity:1}100%{opacity:0}}
 /* toast + result card: round status badge (white tick / cross on the status color, soft halo), title, details */
 :is(#toast,.result) .ti{flex:none;width:30px;height:30px;border-radius:50%;background:var(--tc);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 18%,transparent)}
 :is(#toast,.result) .ti svg{width:16px;height:16px}
@@ -460,18 +420,6 @@ table.ch.pick th.on{color:var(--ink)}
 #tip{position:fixed;z-index:50;pointer-events:none;white-space:pre-line;font-size:12.5px;line-height:1.35;padding:6px 10px;border-radius:9px;
   background:var(--ink);color:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:240px}
 #tip[hidden]{display:none}
-/* drill: Weakest spots, one card per situation (spotHTML in drill.js) */
-.spots{display:flex;flex-direction:column}
-.spot{display:flex;flex-direction:column;gap:5px;padding:12px 0;border-bottom:1px solid var(--line)}
-.spot:first-child{padding-top:2px}
-.spot:last-child{border-bottom:0}
-.sp-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.sp-top b{font-size:15.5px}
-.sp-top span{flex:none;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.sp-top span.t-good{color:var(--good)}.sp-top span.t-warn{color:var(--warn)}.sp-top span.t-bad{color:var(--bad)}
-.sp-play{font-size:14px;line-height:1.45}
-.sp-play .pill{margin-right:4px}
-.sp-idx{font-size:13px;color:var(--muted)}
 .why{margin:0;font-size:14.5px;line-height:1.5}
 .why .pill{margin:0 4px}
 .panel.hintp{padding:12px 14px;gap:8px}
@@ -523,5 +471,276 @@ table.list th{color:var(--muted);font-weight:600}
 .tag.pop{display:inline-block;animation:tagpop .3s cubic-bezier(.3,1.5,.5,1) .25s backwards}
 @keyframes tagpop{from{opacity:0;transform:scale(.5)}}
 .hand{transition:border-color .2s}
-@media (prefers-reduced-motion:reduce){.fa,.fb2,.deal,.flip,.pop,.tag.pop,#toast.in,#toast.bad.in,.chip.bump i,.chip.bump i::after,.chip.right i::before{animation:none}*{transition:none!important}}
-@media (max-width:420px){.pc{width:46px;height:66px}.pc b{font-size:17px}.big .pc{width:88px;height:126px}.big .pc b{font-size:34px}.big .pc i{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.fa,.fb2,.pc.deal,.pc.flip,.pop,#toast.in,#toast.bad.in,.chip.wrong .cm,.chip.bump i,.chip.bump i::after,.chip.right i::before,.verdict.bad,.chips.mark .chip.wrong.bump i{animation:none}
+  .verdict:not(.bad){animation:mark 1.1s linear var(--el,0ms) both}.chip.good.bump i{animation:okring 1.1s linear var(--el,0ms) both} /* fades only */
+  .tag.pop{animation-duration:.01s}*{transition:none!important}}
+@media (max-width:420px){.pc{width:46px;height:66px}.pc b{font-size:17px}.big .pc{width:88px;height:126px}.big .pc b{font-size:34px}}
+
+/* ==== Table and Drill (stage() in common.js) ====
+   One design on every screen. .stage is one tall table that fills the window: the dealer on top, your hand under
+   it, and the dock (chips, Next hand, questions) along its bottom edge, at a fixed height, so nothing moves
+   between hands. .rail holds the rest: a side panel on wide screens; elsewhere it's under the table, and the stats
+   strip and the mode picker move to the table's top edge. A hint and feedback open over the top of the panel or
+   of the table.
+   Card size (--ch, the height) follows the felt, a size container, so the same rules fit any screen.
+   The media queries, in order: everything / phones / roomy (one row of chips) / phones in landscape / wide. */
+main:has(>.stage){position:relative;--hd:64px;--ft:24px;--stage:clamp(400px,calc(100svh - var(--hd) - var(--ft) - env(safe-area-inset-top,0px)),760px)}
+.stage{display:flex;flex-direction:column;height:var(--stage);border-radius:20px;color:var(--ink);background:radial-gradient(ellipse at 50% 0%,var(--feltA),var(--feltB) 80%);
+  /* everything on the table is light on purple, in both themes */
+  --bg:var(--feltB);--ink:#f6f3fb;--muted:rgba(240,234,250,.72);--line:rgba(255,255,255,.16);--surface:#2b1650;
+  --surface2:rgba(255,255,255,.13);--surface2h:rgba(255,255,255,.2);--chipOff:rgba(255,255,255,.1);--good:#4cc38a;--bad:#ff8f87;--onMark:#1d0f38;--warn:#f0b429;
+  --tabOn:#f0b429;--seg:rgba(0,0,0,.22);--segOn:rgba(255,255,255,.18)}
+.stage>*{flex:none}
+.stage>.stats{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 6px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr)}
+.stage>.stats span{white-space:nowrap}
+.stage>.stats .ply{display:none} /* short labels: "checks", "decks" */
+.stage>.drmode{margin:10px 12px 0}
+
+/* the felt: the dealer above, your hand(s) below, centered. The bottom padding is the row of the note and the "?" */
+.stage>.felt{container:felt/size;position:relative;isolation:isolate;flex:1;min-height:0;padding:10px 14px 40px;background:none;border-radius:0;overflow:visible}
+/* faint logo woven into the felt, behind the cards (the welcome screen shows the real one) */
+.stage>.felt:not(.welcome)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:center/auto min(78%,400px) no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4.4 5.5 15.2 13' fill='none' stroke-linecap='round' stroke-width='1' stroke='%23fff'%3E%3Cg opacity='.045'%3E%3Cpath d='M7.5 6.5v11M10.5 6.5v11M13.5 6.5v11M16.5 6.5v11M5.5 16L18.5 8'/%3E%3C/g%3E%3C/svg%3E")}
+/* --seats: the height taken by the other players' row. Two rows of label + cards share the rest */
+.duo{--seats:0px;--ch:clamp(44px,min((100cqh - 64px - var(--seats)) / 2,36cqw),138px);
+  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:6px}
+.duo>*{flex:none}
+.duo :is(.dealer,.you,.hand),.dealer,.you{display:flex;flex-direction:column;align-items:center}
+.duo .lbl{font-size:14px;line-height:22px;white-space:nowrap}
+.duo .lbl b{font-size:17px}
+.duo .lbl+.cards{margin-top:4px}
+.duo .cards{--cw:calc(var(--ch) / 1.41);position:relative;width:max-content;flex-wrap:nowrap;min-height:var(--ch)}
+.duo .pc{width:var(--cw);height:var(--ch);padding:calc(var(--ch) * .055) calc(var(--ch) * .07);border-radius:calc(var(--ch) * .09)}
+.duo .pc b{font-size:calc(var(--ch) * .245)}
+/* 3+ cards fan out: each covers the last up to its corner index */
+.duo .cards:has(>.pc~.pc~.pc){gap:0}
+.duo .cards:has(>.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.44)}
+.duo .cards:has(>.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.54)}
+.duo .cards:has(>.pc~.pc~.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.63)}
+.hands:has(.hand~.hand~.hand) .cards:has(>.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.5)}
+.hands:has(.hand~.hand~.hand) .cards:has(>.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.6)}
+.hands:has(.hand~.hand~.hand) .cards:has(>.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.7)}
+.duo .stack{position:absolute;left:100%;bottom:0} /* beside the cards, which stay centered */
+.hands{display:flex;justify-content:center;gap:6px}
+.hand{border:2px solid transparent;border-radius:12px}
+/* split hands: smaller, side by side, the one you're playing in a gold frame */
+.hand:not(:only-child){padding:3px 5px 5px}
+.hand.act:not(:only-child){border-color:var(--accent)}
+.hands:has(.hand+.hand){--ch:clamp(40px,min((100cqh - 96px - var(--seats)) / 2,24cqw),100px)}
+.hands:has(.hand~.hand~.hand){--ch:clamp(40px,min((100cqh - 96px - var(--seats)) / 2,15.5cqw),84px);gap:3px}
+.hands:has(.hand~.hand~.hand~.hand){--ch:clamp(38px,min((100cqh - 96px - var(--seats)) / 2,13.5cqw),74px)}
+.hands:has(.hand~.hand~.hand) .hand{padding-inline:2px}
+.hand:not(:only-child) .stack{left:auto;right:-8px}
+/* a low felt: the dealer and your hand side by side */
+/* the dealer and your hand side by side only when stacked cards would get too small: a very low felt (or a low and wide
+   one, phones in landscape). With the players' row on top that's sooner, see the next rule but one */
+@container felt (max-height:185px) or ((max-height:235px) and (min-aspect-ratio:2/1)){
+  .duo:not(:has(.hand+.hand)){--ch:clamp(44px,min(100cqh - 32px - var(--seats),25cqw),120px);flex-direction:row;justify-content:center;gap:20px;padding-right:36px} /* clear of the "?" */
+  .duo:not(:has(.hand+.hand)):has(.pc~.pc~.pc~.pc~.pc){--ch:clamp(44px,min(100cqh - 32px - var(--seats),19cqw),120px)}
+  .duo .cards:has(>.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.66)}
+  .duo .stack{left:auto;right:-8px}
+}
+/* a low felt: split hands use the bottom row too, so the note goes and the "?" moves up beside the dealer */
+@container felt (max-height:270px){
+  .duo:has(.hand+.hand){margin-bottom:-18px}
+  .felt:has(.hand+.hand) .note,.felt:has(.hand+.hand) .seats{display:none}
+  .duo:has(.hand+.hand) .qbtn{top:8px;bottom:auto}
+}
+@container felt (max-height:160px){.duo:has(.pc)+.note:not(.lbl),.note:not(.lbl){display:none}}
+/* bottom row of the felt: "New shoe shuffled" or the drill's true count, and the hint button in the corner */
+.stage .note{position:absolute;left:0;right:0;bottom:7px;justify-content:center;text-align:center;font-size:13px;line-height:20px}
+.stage .qbtn{position:absolute;right:12px;bottom:10px;width:36px;height:36px;margin:0;font-size:17px;z-index:1}
+.stage .qbtn::after{content:"";position:absolute;inset:-6px} /* 48px to tap */
+.stage .tipbub{position:absolute;right:56px;bottom:16px;margin:0}
+.felt:has(.hand+.hand) .tipbub{display:none}
+.stage .felt:has(.tipbub:not(.off)):not(:has(.hand+.hand)) .note{justify-content:flex-start;text-align:left;left:14px;right:140px}
+/* the other players: small, in one row above the dealer (in the corners on wide screens) */
+.stage .seats{--sh:42px;order:-1;flex-wrap:nowrap;justify-content:center;gap:14px;height:calc(var(--sh) + 20px)}
+.felt:has(.seats) .duo{--seats:68px}
+.seats .seat{align-items:center}
+.seats .lbl{font-size:12px;line-height:18px;gap:5px;white-space:nowrap}
+.seats .lbl b{font-size:13px}
+.stage .seats .lbl+.cards{margin-top:1px}
+.stage .seats .cards{--cw:calc(var(--sh) / 1.41);flex-wrap:nowrap;gap:2px;min-height:var(--sh)}
+.stage .seats .pc{width:var(--cw);height:var(--sh);padding:2px 3px;border-radius:5px}
+.stage .seats .pc b{font-size:calc(var(--sh) * .28)}
+.stage .seats .cards:has(>.pc~.pc~.pc){gap:0}
+.stage .seats .cards:has(>.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.5)}
+.stage .seats .cards:has(>.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.62)}
+
+/* the dock: the same height whatever it holds */
+.dock{height:var(--dock,208px);margin:0 12px;padding:10px 0 6px;display:flex;flex-direction:column;justify-content:center;gap:8px;border-top:1px solid var(--line)}
+.dock .chips{padding:0;gap:8px 4px}
+.dock .chip{font-size:14px;gap:4px;line-height:18px}
+.dock .chip i{width:var(--chip,68px);height:var(--chip,68px);font-size:calc(var(--chip,68px) * .34)}
+.dock .chip:disabled{opacity:.45}
+.dock .chip:disabled i{--spot:rgba(255,255,255,.22);box-shadow:none}
+.dock .center{margin:0;line-height:20px;font-size:14.5px}
+.dock .panel{background:none;border:0;padding:0;text-align:center;gap:10px}
+.dock .panel h3{display:none} /* the question under it says it all */
+.dock .stepper{padding:0}
+.dock .stepper .s1{color:#d9c8f7}
+.dock .fb.info{padding:0;line-height:20px;background:none;text-align:center}
+.dock .result{padding:8px 14px}
+/* after a round and at the bet: the result (or the stepper) over a gold chip, bigger than the decision chips. On phones
+   it's in the middle of the lower row, where there's no chip during play, so a double tap on Stand can't skip the result */
+.dock.done{justify-content:space-evenly}
+.rnd{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2;text-align:center}
+.rnd b{font-size:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rnd b.t-good{color:var(--good)}.rnd b.t-bad{color:var(--bad)}
+.rnd small{font-size:16px;font-weight:600;letter-spacing:0}
+.rnd span{font-size:14px;color:var(--muted)}
+.dock .chip.next{align-self:center;font-size:15px}
+.dock .chip.next i{--k:var(--tabOn);width:calc(var(--chip,68px) + 18px);height:calc(var(--chip,68px) + 18px);color:var(--onMark)}
+.chip.next svg{width:38%;height:38%}
+
+/* welcome (as tall as it needs to be), bet step */
+.stage:has(>.welcome){height:auto;min-height:var(--stage)}
+.stage>.felt.welcome{container-type:normal;flex:1 0 auto;justify-content:center;padding:20px}
+.dock.starts{height:auto;gap:10px;padding:14px 0}
+.dock.starts .start{background:var(--surface2)}
+.dock.starts .start:hover{background:var(--surface2h)}
+.dock.starts .start.primary{background:var(--accent)}
+.stage>.felt.betting{align-items:center;justify-content:center;text-align:center}
+.stage>.felt.betting p{font-size:17px;max-width:34ch;text-wrap:balance}
+
+/* Weakest spots, the same compact list everywhere */
+.rail{display:flex;flex-direction:column;gap:12px}
+.rail>.weak{padding:16px 0 10px;gap:8px}
+.weak>:not(.spots){margin-inline:16px}
+.weak>.btns{align-items:center;gap:4px 10px;font-size:12.5px;color:var(--muted)}
+/* wide enough for its longest text ("Hold for 3 seconds"), so it never changes size; the note beside it wraps */
+.weak button.b[data-hold]{padding:7px 12px;font-size:13px;min-height:40px;min-width:176px}
+.weak>.btns>span{flex:1 1 110px;min-width:0;line-height:1.35}
+.spot{flex:none;border-bottom:1px solid var(--line)}
+.spot:last-child{border-bottom:0}
+.spot>button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 16px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
+@media (hover:hover){.spot>button:hover{background:var(--surface2)}}
+.spot>button:focus-visible{outline-offset:-2px}
+.spot>button>b{flex:1;font-weight:600}
+.spot>button>span{flex:none;min-width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.spot>button>span.t-good{color:var(--good)}.spot>button>span.t-warn{color:var(--warn)}.spot>button>span.t-bad{color:var(--bad)}
+.sp-play,.sp-idx{padding:0 16px 8px;font-size:13.5px;line-height:1.45}
+.sp-play .pill{margin-right:4px}
+.sp-idx{color:var(--muted)}
+
+/* a hint and feedback float over the top of the table, so the cards don't move (.fbslot: decisions, #toast: the rest) */
+.rail>:is(.hintp,.fbslot){--in:12px;position:absolute;top:12px;left:calc(var(--in) + 6px);right:calc(var(--in) + 6px);z-index:4;margin:0}
+.rail>.hintp{box-shadow:0 12px 32px rgba(20,8,44,.35)}
+.rail>.fbslot{z-index:6} /* over the sticky header's layer */
+.rail>.fbslot .result{top:0;min-height:60px}
+body:has(main>.stage) #toast{top:calc(100% + 2px);min-height:60px;background:var(--surface)} /* solid: glass is hard to read over the table */
+
+/* phones in portrait: the tab bar is at the bottom; the table ends right above it */
+@media (max-width:640px){
+  main#view:has(>.stage){--ft:calc(80px + env(safe-area-inset-bottom,0px));padding-inline:12px}
+  body:has(main>.stage) #toast{width:calc(100% - 36px)}
+  .felt:has(.seat~.seat~.seat) .seats .ply,.hands:has(.hand~.hand~.hand) :is(.ply,.dbl,.verdict>span){display:none} /* three or more players: "P1"; hands: "1" */
+  .felt:has(.seat~.seat~.seat) .seats{gap:8px}
+}
+@media (max-width:599px) and (max-height:759px){.stage{--dock:186px;--chip:60px}.dock .chips{gap:4px}.dock{gap:4px;padding:6px 0 4px}.stage>.felt{padding-bottom:30px}}
+@media (max-width:599px) and (max-height:619px){.stage{--dock:184px;--chip:54px}.stage>.stats{padding-block:5px}.stage>.drmode{margin-top:6px}
+  .stage>.felt.welcome{padding:8px 20px}.stage .wmk{width:60px;height:60px}.dock.starts .start{padding-block:4px}
+  .rail>.hintp{padding:8px 14px;gap:4px}}
+@media (max-width:599px) and (max-height:759px){.dock.starts small{display:none}.dock.starts{gap:8px;padding:10px 0 4px}.dock.starts .start{padding-block:8px}}
+/* no room for the players' row and split hands on a low felt: you've already seen (and counted) their cards */
+@media (max-width:599px) and (max-height:700px),(max-height:520px){.felt:has(.hand+.hand) .seats{display:none}.felt:has(.hand+.hand) .duo{--seats:0px}}
+@media (max-width:999px),(max-height:559px){
+  /* no room for the "Not sure?" bubble: the "?" itself pulses instead. The other players' cards get smaller */
+  @container felt (max-height:335px){
+    .tipbub{display:none}
+    .tipbub:not(.off)+.qbtn{animation:qpulse 2.4s ease-in-out 1.5s infinite}
+    .stage .seats{--sh:34px}
+    .felt:has(.seats) .duo{--seats:66px}
+  }
+  @container felt (max-height:232px){
+    .felt:has(>.seats) .duo:not(:has(.hand+.hand)) .cards:has(>.pc~.pc~.pc~.pc~.pc)>.pc+.pc{margin-left:calc(var(--cw) * -.66)}
+    .felt:has(>.seats) .duo:not(:has(.hand+.hand)){--ch:clamp(44px,min(100cqh - 32px - var(--seats),25cqw),120px);flex-direction:row;justify-content:center;gap:20px;padding-right:36px}.felt:has(>.seats) .stack{left:auto;right:-8px}
+  }
+}
+
+/* "Tap Hit to continue" sits between Split and Surrender, so the dock doesn't need a line for it (without Surrender there's
+   no gap; the pulsing chip says it) */
+@media (max-width:599px){
+  .dock:has(>.chips){display:grid;grid-template-columns:minmax(0,1fr);justify-content:normal;align-content:center}
+  .dock:has(>.chips)>*{grid-area:1/1}
+  .dock>.chips+.center{align-self:end;justify-self:center;width:104px;margin-bottom:calc(var(--chip,68px) / 2 + 4px);font-size:13.5px;line-height:18px}
+  .dock>.chips.nosur+.center{display:none}
+}
+@media (max-width:340px){.dock .result .ti{display:none!important}} /* the text needs the width */
+
+/* tablets: the tabs are under the logo */
+@media (min-width:641px) and (max-width:999px){main:has(>.stage){--hd:112px}.rail>:is(.hintp,.fbslot){--in:16px}}
+
+/* roomy: all five chips in one row, questions on one line */
+@media (min-width:600px) and (min-height:521px){
+  .stage{--dock:158px;--chip:70px}
+  .dock{margin-inline:24px;gap:10px}
+  .dock .chips{display:flex;justify-content:center;gap:clamp(12px,2.2vw,28px)}
+  .dock .chip{min-width:72px}
+  .dock .panel{align-items:center}
+  .dock .btns{justify-content:center}
+  .dock button.b{flex:0 1 auto;min-width:150px}
+  .dock .panel:has(.stepper){display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:6px 20px}
+  .dock .panel:has(.stepper)>:is(p,h3){grid-column:1/-1}
+  .dock .panel:has(.stepper) .btns{flex-wrap:nowrap}
+  .dock .panel:has(.stepper) button.b{min-width:90px}
+  .dock.done:has(>.next){flex-direction:row;align-items:center;justify-content:center;gap:clamp(24px,5vw,56px)} /* the result and the chip side by side */
+  .rnd{min-width:170px}
+  .dock .result{min-width:320px}
+  .stage .wmk{width:128px;height:128px}
+  .stage .tag-line{font-size:20px}
+  .dock.starts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 0}
+  .dock.starts .start{flex-direction:column;align-items:flex-start;gap:10px}
+  .dock.starts .newbie{grid-column:1/-1;justify-self:center}
+}
+
+/* phones in landscape: the same table, with the dock on its right side instead of the bottom */
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){
+  main#view:has(>.stage){--hd:100px;--ft:8px;--stage:max(220px,calc(100svh - var(--hd) - var(--ft)));max-width:none}
+  .stage{--chip:54px;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr)}
+  .stage>.stats{grid-area:1/1;padding:5px 4px}
+  .stage>.drmode{grid-area:2/1;margin:6px 12px 0}
+  .stage>.felt{grid-area:3/1;padding-top:8px}
+  .dock{grid-area:1/2/-1/3;height:auto;margin:10px 0;padding:0 12px;border-top:0;border-left:1px solid var(--line);gap:6px}
+  .dock .chips{gap:6px 4px}
+  .stage>.felt.welcome .wmk{width:64px;height:64px}
+  .dock.starts{gap:6px;padding:0 12px}.dock.starts .start{padding:5px 10px}.dock.starts small{display:none}
+  .rail>:is(.hintp,.fbslot){left:calc(max(16px,env(safe-area-inset-left)) + 6px);right:auto;width:calc((100% - 32px) * .555 - 12px)}
+  .rail>.hintp{padding:6px 14px;gap:2px}
+  body:has(main>.stage) #toast{left:calc(max(16px,env(safe-area-inset-left)) + 6px);right:auto;width:calc((100% - 32px) * .555 - 12px);margin:0}
+}
+
+/* wide screens: the table and a side panel of the same height, which takes the strip, the hint and the feedback */
+@media (min-width:1000px) and (min-height:560px){
+  main:has(>.stage){--rail:340px;max-width:1100px;padding-bottom:24px;display:grid;grid-template:var(--stage)/minmax(0,1fr) var(--rail);gap:20px}
+  .stage,.stage:has(>.welcome){height:auto;min-height:0}
+  .stage>.felt{padding:16px 24px 34px}
+  /* players 1 and 2 on the left, 3 and 4 on the right */
+  .stage .seats{--sh:54px;position:absolute;top:18px;left:24px;right:24px;height:auto;display:grid;grid-template:auto auto/auto auto;grid-auto-flow:column;justify-content:space-between;gap:10px;pointer-events:none}
+  .felt:has(.seats) .duo{--seats:0px}
+  .seats .seat{align-items:flex-start}
+  .stage .qbtn{right:16px;bottom:12px}
+  .stage .tipbub{right:62px;bottom:18px}
+
+  .rail{gap:0;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .rail>*{flex:none}
+  .rail>:is(.stats,.hintp){background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+  .rail>.hintp{position:static}
+  .rail>.stats{padding:14px 8px;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:12px 0}
+  .rail>.stats:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}
+  .rail>.stats:has(>:nth-child(7)){grid-template-columns:repeat(4,1fr)}
+  .rail>.drmode{margin:14px 14px 0}
+  .rail>.weak{flex:1;min-height:0;background:none;border:0;border-radius:0}
+  .weak>.spots{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .weak>.btns{margin-top:auto}
+  .rail>.fbslot{top:6px;left:auto;right:16px;width:var(--rail)}
+  .rail>.fbslot .result{min-height:72px}
+  .rail:has(>.stats>:nth-child(6))>.fbslot .result,body:has(.rail>.stats>:nth-child(6)) #toast{min-height:114px} /* two rows of stats: cover both */
+  body:has(main>.stage) #toast{top:calc(100% + 5px);left:auto;right:calc((100% - min(100% - 32px,1068px)) / 2);width:340px;min-height:72px;margin:0}
+}
+@media (min-width:1000px) and (min-height:560px) and (max-height:639px){
+  .stage{--dock:138px;--chip:62px}
+  .dock{padding:6px 0;gap:6px}
+  .stage .seats{--sh:44px;top:12px;gap:6px}
+}
