@@ -8,7 +8,7 @@
   --surface:light-dark(#ffffff,#1b1822);
   --surface2:light-dark(#ecebf2,#26222f); --surface2h:light-dark(#e1dfea,#302b3a);
   --seg:light-dark(#e8e6ef,#221f2a); --segOn:light-dark(#ffffff,#3b3646);
-  --tabOn:light-dark(#4f2d84,#f0b429); /* selected tab's icon and label: purple on light, gold on dark (purple is unreadable there) */
+  --tabOn:light-dark(#4f2d84,#f0b429); /* selected tab's icon and label, card icons, text links: purple on light, gold on dark (purple is unreadable there) */
   --line:light-dark(#e3e1ea,#2c2835);
   --ink:light-dark(#1c1a22,#f0eef4);
   --muted:light-dark(#6c6878,#a29dac);
@@ -203,7 +203,7 @@ button.b.primary{background:var(--accent);color:var(--onAccent)}
 button.b.primary:hover{filter:brightness(1.05)}
 .btns.mid{justify-content:center}
 p.small{font-size:13px;line-height:1.4;max-width:46ch;margin-inline:auto;text-wrap:pretty}
-/* table welcome screen: logo on the felt, then three starting-point cards (the last is the gold primary) */
+/* table welcome screen: logo on the felt, then three starting-point cards (the first is the gold primary) */
 .felt.welcome{align-items:center;text-align:center;padding:26px 20px 22px;gap:6px}
 .wmk{width:84px;height:84px;margin:-6px 0 -4px}
 .tag-line{margin:0;font-size:16px;max-width:30ch;text-wrap:balance}
@@ -214,13 +214,15 @@ p.small{font-size:13px;line-height:1.4;max-width:46ch;margin-inline:auto;text-wr
 .start:active{transform:scale(.98)}
 .start b{display:block;font-size:16px;font-weight:650}
 .start small{display:block;color:var(--muted);font-size:13.5px;margin-top:1px}
-.start .si{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.start .si{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tabOn) 12%,transparent);color:var(--tabOn)}
 .start .si svg{width:22px;height:22px}
 .start.primary{background:var(--accent);color:var(--onAccent);box-shadow:none}
 .start.primary:hover{filter:brightness(1.05)}
 .start.primary small{color:color-mix(in srgb,var(--onAccent) 72%,transparent)}
 .start.primary .si{background:rgba(255,255,255,.3);color:var(--onAccent)}
-.starts .newbie{align-self:center;margin-top:2px}
+.starts .newbie{align-self:center;max-width:100%;min-height:44px;padding:4px 12px;border:0;border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.starts .newbie b{color:var(--tabOn);font-weight:600}
+.starts .newbie:hover b{text-decoration:underline;text-underline-offset:3px}
 /* how-to-play page */
 .panel.guide h2{font-size:18px}
 .panel.guide p{margin:0}

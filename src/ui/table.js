@@ -232,14 +232,14 @@ function welcome() {
     `<button class="start${cls}" data-a="${a}"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[icon]}</svg></span><span><b>${title}</b><small>${sub}</small></span></button>`;
   return `<div class="felt welcome">
     <svg class="wmk" viewBox="0 0 24 24" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M7.5 6.5v11M10.5 6.5v11M13.5 6.5v11M16.5 6.5v11" stroke="#fff" stroke-width="1.7"/><path d="M5.5 16L18.5 8" stroke="var(--accent)" stroke-width="1.9"/></g></svg>
-    <p class="tag-line">Learn blackjack basic strategy and Hi-Lo card counting, one hand at a time.</p>
+    <p class="tag-line">Learn blackjack basic strategy and Hi‑Lo card counting, one hand at a time.</p>
   </div>
   <div class="side starts">
+    ${opt('deal', 'play', 'Play a shoe', `${S.decks} decks, ${S.others} other player${S.others === 1 ? '' : 's'}. Keep the count as you play.`, ' primary')}
     ${opt('guide', 'learn', 'Learn the basics', 'Rules, terms and how counting works')}
     ${opt('tab:drill', 'drill', 'Drill strategy', 'Quick decisions, focused on your weak spots')}
-    ${opt('deal', 'play', 'Play a shoe', `${S.decks} decks, ${S.others} other player${S.others === 1 ? '' : 's'}. Keep the count as you play.`, ' primary')}
     ${Object.entries(BEGINNER).every(([k, v]) => S[k] === v) ? ''
-      : '<button class="b ghost newbie" data-a="beginner">New to blackjack? Set me up for beginners</button>'}
+      : '<button class="newbie" data-a="beginner">New to blackjack? <b>Set me up for beginners</b></button>'}
   </div>`;
 }
 
